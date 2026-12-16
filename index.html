@@ -3332,7 +3332,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1078';window.APP_BUILD='2026-12-16 15:31';
+window.APP_VER='v1083';window.APP_BUILD='2026-12-16 16:34';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -6919,7 +6919,7 @@ function idimInline(i){const d=(BT.idims||[])[i];if(!d)return;const r=document.q
   inp.style.cssText=`position:fixed;left:${cx-w/2}px;top:${cy-12}px;width:${w}px;height:24px;z-index:70;text-align:center;font:700 14.5px Arial,sans-serif;color:${d.locked?'#b71c1c':'#0d4f1f'};border:2px solid ${d.locked?'#c62828':'#14692a'};border-radius:4px;padding:0 2px;box-sizing:border-box;background:#fff`;
   document.body.appendChild(inp);inp.focus();inp.select();let done=false;const close=()=>{done=true;inp.remove();};
   inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){const v=uParse(inp.value);close();if(!(v>0)&&!(d.kind==='gap'&&v>=0))return;if(d.kind==='tip'||d.kind==='gap'){tipSet(d,v);return;}if(Math.abs(v-d.val)<1e-5)return;d.lockSet=true;idimSet(d,v,ev.shiftKey?!(d.hi.kind==='fk'&&d.lo.kind!=='fk'):(d.hi.kind==='fk'&&d.lo.kind!=='fk'));}else if(ev.key==='Escape')close();};
-  inp.onblur=()=>{if(!done)close();};}
+  inp.onblur=()=>{/* mellékattintás / Kész = alkalmazás (ha változott az érték) */if(!done){if(inp.value.trim()!==uFmt(d.val))inp.onkeydown({key:'Enter',shiftKey:false,stopPropagation(){}});else close();}};}
 function idimLockToggle(i){const d=(BT.idims||[])[i];if(!d||!d.lo||!d.hi||d.kind)return;bPush();
   if(d.locked){dimUnlockSide(d,false);}else{d.lo.lock=true;d.hi.lock=true;stMsg(`Méret zárolva: a meghatározó ${elTag(d.lo.id)} és ${elTag(d.hi.id)} fal is zárolt.`,'ok');}bldAll();}
 /* méret feloldása: a mozgatandó oldal (alapból a jobb / felső fal; ha csak egy oldható, az) válik szabaddá; a többi zár marad */
@@ -7245,7 +7245,7 @@ function bmSvg(L){if(!layVis('r')||L.id==='rf'||!L.slabs.length||BT.expMode==='a
     const b=bdS(q[0],q[1]),y=b[1]+28,tx=`BM = ${fmt(bm,2)} m`;h+=lblG('bm:'+S.id,`<g data-bm="${L.id}" data-bms="${S.id}" style="cursor:text"><rect data-bm="${L.id}" x="${b[0]-46}" y="${y-12}" width="92" height="17" rx="3" fill="#fff" fill-opacity="0.85" stroke="#7c3aed" stroke-width="1"/><text data-bm="${L.id}" x="${b[0]}" y="${y+1}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">${tx}</text></g>`);});return h;}
 function bmInline(el){const L=BLD.levels.find(l=>l.id===el.closest('[data-bm]').dataset.bm);if(!L)return;{const g=el.closest('[data-bms]'),S=g&&L.slabs.find(x=>x.id===g.dataset.bms);if(S){bmDlg(L,S);return;}}const r=el.closest('g').getBoundingClientRect();let inp=$('bBmInl');if(inp)inp.remove();inp=document.createElement('input');inp.id='bBmInl';inp.value=fmt(lvlBM(L),2).replace(/\s/g,'');inp.title='Belmagasság [m] – Enter: alkalmaz (a szintmagasság és a felette lévő szintek magassága is változik), Esc: mégse';
   inp.style.cssText=`position:fixed;left:${r.left}px;top:${r.top-2}px;width:${Math.max(92,r.width)}px;height:22px;z-index:70;text-align:center;font:700 12px Arial;border:2px solid #7c3aed;border-radius:4px;box-sizing:border-box`;document.body.appendChild(inp);inp.focus();inp.select();let done=false;
-  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){done=true;const v=uParse(inp.value,'m');inp.remove();if(!isFinite(v)){sbMsg(`Érvénytelen belmagasság: „${inp.value}” – adj meg számot (pl. 2,90 m, 290 cm vagy 2900 mm).`);return;}bPush();if(lvlSetBM(L,v)){bldAll();BT.msgKeep=Date.now()+4000;$('bMsg').style.color='var(--ok,#2e7d32)';$('bMsg').textContent=`${L.name}: belmagasság ${fmt(lvlBM(L),2)} m → szintmagasság ${fmt(+L.h,2)} m (a felette lévő szintek szintje is módosult).`;}else BH.pop();}else if(e.key==='Escape'){done=true;inp.remove();}};inp.onblur=()=>{if(!done)inp.remove();};}
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){done=true;const v=uParse(inp.value,'m');inp.remove();if(!isFinite(v)){sbMsg(`Érvénytelen belmagasság: „${inp.value}” – adj meg számot (pl. 2,90 m, 290 cm vagy 2900 mm).`);return;}bPush();if(lvlSetBM(L,v)){bldAll();BT.msgKeep=Date.now()+4000;$('bMsg').style.color='var(--ok,#2e7d32)';$('bMsg').textContent=`${L.name}: belmagasság ${fmt(lvlBM(L),2)} m → szintmagasság ${fmt(+L.h,2)} m (a felette lévő szintek szintje is módosult).`;}else BH.pop();}else if(e.key==='Escape'){done=true;inp.remove();}};inp._v0=inp.value;inp.onblur=()=>{if(!done){if(inp.value.trim()!==inp._v0)inp.onkeydown({key:'Enter',stopPropagation(){}});else inp.remove();}};}
 /* ===== fedélszék faszerkezete (közös modell az alaprajzhoz és a 3D-hez) ===== */
 // fogópár / kakasülő: csak egy irányban (a gerincre merőlegesen, vagy a megadott tengellyel párhuzamosan), egy oldalról indítva
 // oromfal: az alatta lévő fal fölött, a külső síkja a fal külső síkjával azonos (vastagság-változáskor is); 20 cm-nél vékonyabb oromfal 2,5–3 m-enként bepillérezve
@@ -8814,6 +8814,7 @@ async function pfAttCollect(){const out={};if(!BLD)return out;const ids=new Set(
 {const f0=pfLoadText;pfLoadText=function(t,name){let o=null;try{o=JSON.parse(t);}catch(x){}const r=f0.apply(this,arguments);if(r&&o&&o.att&&typeof o.att==='object'){Object.entries(o.att).forEach(([id,v])=>{try{VHDB.put(id,v);}catch(x){}});}return r;};}
 /* ===== helyszíni (mobil / tablet) mód: teljes képernyős alaprajz, érintős vezérlősor, kétujjas nagyítás-mozgatás, hosszú nyomás = helyi menü ===== */
 const MOB={on:false,ptr:new Map(),pinch:null,pend:null,lp:null,swallow:new Set()};
+function mobAimTool(){const t=BT.tool||'';return t!=='sel'&&t!=='pan';}
 function mobCoarse(){try{return matchMedia('(pointer:coarse)').matches;}catch(x){return false;}}
 function mobCss(){if($('mobCss'))return;const st=document.createElement('style');st.id='mobCss';st.textContent=`
 body.bfs header,body.bfs #bTop,body.bfs .bleft,body.bfs #bLoadP,body.bfs footer{display:none!important}
@@ -8829,6 +8830,7 @@ body.bfs #bPropPal{left:0!important;right:0!important;top:auto!important;bottom:
 body.bfs #bPropPal.mcol #bPalBody{display:none!important}
 body.bfs #bPropPal #bPalBar{min-height:40px;cursor:pointer}
 body.bfs #bPropPal.mcol #bPalTitle::after{content:'  ▴ (koppints a beállításokhoz)';font-weight:400;font-size:12px;color:#64748b}
+#bSvg.mdecl [data-lbl],#bSvg.mdecl [data-room] text,#bSvg.mdecl [data-sdir] text,#bSvg.mdecl [data-bm],#bSvg.mdecl [data-sdir],#bSvg.mdecl [data-idlk]{display:none}
 #mobBar,#mobAct{display:none}
 body.bfs #mobAct{display:flex;flex-direction:column;position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:54;gap:6px}
 #mobAct button{width:52px;min-height:50px;border:1px solid #1f4e78;border-radius:12px;background:#fffffff2;color:#1f4e78;font:11px/1.1 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 2px 8px #0003;touch-action:manipulation}
@@ -8850,23 +8852,24 @@ const MOB_TOOLS=[['sel','⬉','Kijelöl'],['wall','▬','Fal'],['op','⊓','Nyí
 function mobBar(){let B=$('mobBar');if(B)return B;B=document.createElement('div');B.id='mobBar';
   B.innerHTML=MOB_TOOLS.map(t=>`<button type="button" data-mt="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('')+'<span class="sep"></span>'+
    '<button type="button" data-ma="esc"><b>✔</b>Kész</button><button type="button" data-ma="undo"><b>↶</b>Vissza</button><button type="button" data-ma="redo"><b>↷</b>Újra</button><button type="button" data-ma="del"><b>🗑</b>Törlés</button>'+
-   '<button type="button" data-ma="zin"><b>＋</b>Nagyít</button><button type="button" data-ma="zout"><b>－</b>Kicsinyít</button><button type="button" data-ma="save"><b>💾</b>Mentés</button><button type="button" data-ma="open"><b>📂</b>Megnyit</button><button type="button" data-ma="ctx"><b>☰</b>Menü</button><button type="button" data-ma="props"><b>⚙</b>Adatok</button><button type="button" data-ma="kbd"><b>⌨</b>Méret</button><button type="button" data-ma="fit"><b>⤢</b>Teljes</button><span class="sep"></span><button type="button" data-ma="exit"><b>✕</b>Kilépés</button>';
+   '<button type="button" data-ma="zin"><b>＋</b>Nagyít</button><button type="button" data-ma="zout"><b>－</b>Kicsinyít</button><button type="button" data-ma="save"><b>💾</b>Mentés</button><button type="button" data-ma="open"><b>📂</b>Megnyit</button><button type="button" data-ma="lbl"><b>🏷</b>Feliratok</button><button type="button" data-ma="ctx"><b>☰</b>Menü</button><button type="button" data-ma="props"><b>⚙</b>Adatok</button><button type="button" data-ma="kbd"><b>⌨</b>Méret</button><button type="button" data-ma="fit"><b>⤢</b>Teljes</button><span class="sep"></span><button type="button" data-ma="exit"><b>✕</b>Kilépés</button>';
   document.body.appendChild(B);
   {/* gyakori műveletek: függőleges oszlop a jobb szélen, mindig kézközelben */const A=document.createElement('div');A.id='mobAct';['esc','undo','redo','del','zin','zout','fit'].forEach(k=>{const x=B.querySelector(`[data-ma="${k}"]`);if(x)A.appendChild(x);});document.body.appendChild(A);A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();B.dispatchEvent(new CustomEvent('mobact',{detail:b}));});
    B.addEventListener('mobact',e=>{const b=e.detail;b.setAttribute('data-tmp','1');const ev=new MouseEvent('click',{bubbles:true});B.appendChild(b);b.dispatchEvent(ev);A.insertBefore(b,A.children[['esc','undo','redo','del','zin','zout','fit'].indexOf(b.dataset.ma)]||null);b.removeAttribute('data-tmp');});}
   B.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const m=$('mobOpMenu');if(m&&b.dataset.mt!=='op')m.remove();
     if(b.dataset.mt){const t=b.dataset.mt;if(t==='op'){mobOpMenu(b);return;}mobTool(t);return;}
     const a=b.dataset.ma;
-    if(a==='esc'){mobKey('Escape');}
+    if(a==='esc'){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)){/* nyitott méretmező: a Kész alkalmazza */ae.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));if(document.activeElement===ae)ae.blur();}else mobKey('Escape');}
     else if(a==='undo'){const u=$('bUndo');if(u)u.click();}
     else if(a==='redo'){const u=$('bRedo');if(u)u.click();}
     else if(a==='del'){if(!(BT.sel||[]).length){stMsg('Előbb jelölj ki egy elemet (Kijelöl eszköz, koppintás az elemre).');return;}mobKey('Delete');}
     else if(a==='ctx'){mobCtxCenter();}
     else if(a==='props'){document.body.classList.toggle('bsheet');b.classList.toggle('on',document.body.classList.contains('bsheet'));}
     else if(a==='kbd'){const i=$('bIn');if(i){i.focus();i.select&&i.select();}}
-    else if(a==='fit'){const f=$('bFit');if(f)f.click();}
+    else if(a==='fit'){if(!mobFit()){const f=$('bFit');if(f)f.click();}}
     else if(a==='zin'||a==='zout'){const sv=$('bSvg'),r=sv.getBoundingClientRect(),f=a==='zin'?1.4:1/1.4,cx=r.width/2,cy=r.height/2,wx=cx/BV.k+BV.x,wy=(r.height-cy)/BV.k+BV.y;BV.k=Math.max(3,Math.min(3000,BV.k*f));BV.x=wx-cx/BV.k;BV.y=wy-(r.height-cy)/BV.k;bldAll();}
     else if(a==='exit'){mobFs(false);}
+    else if(a==='lbl'){MOB.lblAll=!MOB.lblAll;b.classList.toggle('on',!!MOB.lblAll);stMsg(MOB.lblAll?'Minden felirat látszik (helyiség, BM, teherhordás iránya, mezőnév).':'Kis nagyításnál a helyiség-, BM-, teherhordási és mezőfeliratok rejtve – nagyíts rá, vagy kapcsold be a Feliratok gombbal.');bldAll();}
     else if(a==='save'){const x=$('bPfSave');if(x)x.click();}
     else if(a==='open'){const x=$('bPfOpen');if(x)x.click();}
     mobSync();});
@@ -8885,7 +8888,7 @@ function mobPalCol(){const P=$('bPropPal');if(!P||P._mob)return;P._mob=1;P.class
 function mobFs(on){mobCss();mobBar();try{mobPalCol();const P=$('bPropPal');if(P&&on)P.classList.add('mcol');}catch(x){}MOB.on=on;document.body.classList.toggle('bfs',on);if(!on)document.body.classList.remove('bsheet');
   try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement&&mobCoarse())document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(x){}
   try{LS.set('regiFodem.fs',on?1:0);}catch(x){}const fb=$('bFsBtn');if(fb)fb.textContent=on?'⛶ Kilépés a teljes képernyőből':'⛶ Teljes képernyő';
-  setTimeout(()=>{try{bldAll();if($('bFit'))$('bFit').click();}catch(x){}mobSync();},60);}
+  setTimeout(()=>{try{bldAll();if(!(on&&mobFit())&&$('bFit'))$('bFit').click();}catch(x){}mobSync();},60);}
 function mobInit(){mobCss();const top=$('bTop');if(top&&!$('bFsBtn')){const b=document.createElement('button');b.type='button';b.id='bFsBtn';b.title='Teljes képernyős alaprajz érintős vezérlősorral (helyszíni mód, F11-szerű)';b.textContent='⛶ Teljes képernyő';b.onclick=()=>mobFs(!MOB.on);top.insertBefore(b,top.firstChild);}
   const sv=$('bSvg');if(sv&&!$('mobFsFab')){const f=document.createElement('button');f.type='button';f.id='mobFsFab';f.title='Teljes képernyős alaprajz (helyszíni mód)';f.textContent='⛶';f.onclick=()=>mobFs(true);sv.parentNode.appendChild(f);}
   if(sv&&!sv._mob){sv._mob=1;mobTouch(sv);}
@@ -8898,7 +8901,7 @@ function mobTouch(sv){const W=(x,y)=>{const r=sv.getBoundingClientRect();return 
   const flush=()=>{const P=MOB.pend;if(!P||P.sent)return;P.sent=true;clearTimeout(P.tm);fire(P.tg,P.down);};
   const lpClear=()=>{if(MOB.lp){clearTimeout(MOB.lp.tm);MOB.lp=null;}};
   /* az ablak rögzítő fázisában figyelünk, hogy az alaprajz saját (korábban regisztrált) kezelői az eredeti érintést ne lássák */
-  window.addEventListener('pointerdown',e=>{if(e._mob||e.pointerType!=='touch'||!MOB.on&&!mobCoarse())return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg')))return;e.stopImmediatePropagation();e.preventDefault();MOB.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  window.addEventListener('pointerdown',e=>{if(e._mob||e.pointerType!=='touch'||!MOB.on&&!mobCoarse())return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg')))return;e.stopImmediatePropagation();{/* koppintás a rajzra: a nyitott méret- / adatmező alkalmazódik és a billentyűzet bezárul (az alapértelmezett fókuszváltást a gesztuskezelés letiltja) */const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&MOB.ptr.size===0){ae.blur();if(!ae.isConnected){MOB.swallow.add(e.pointerId);MOB.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});return;}}}e.preventDefault();MOB.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(MOB.ptr.size>=2){/* második ujj: nagyítás – a függő egyujjas művelet elmarad */const P=MOB.pend;if(P&&!P.sent){clearTimeout(P.tm);}if(P&&P.sent){BT.drag=null;BT._dblPend=null;}MOB.pend=null;lpClear();
       const [a,b]=[...MOB.ptr.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;MOB.pinch={d0:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),k0:BV.k,w0:W(mx,my)};MOB.ptr.forEach((v,id)=>MOB.swallow.add(id));return;}
     if(BT.tool==='pan'){MOB.pinch={d0:0,k0:BV.k,w0:W(e.clientX,e.clientY),one:true};MOB.swallow.add(e.pointerId);return;}
@@ -8911,13 +8914,25 @@ function mobTouch(sv){const W=(x,y)=>{const r=sv.getBoundingClientRect();return 
       BV.k=k;BV.x=Z.w0[0]-(mx-r.left)/k;BV.y=Z.w0[1]-(r.height-(my-r.top))/k;(typeof bldFast==='function'?bldFast:bldDraw)();return;}
     if(MOB.swallow.has(e.pointerId)){e.stopImmediatePropagation();return;}
     const L=MOB.lp;if(L&&Math.hypot(e.clientX-L.x,e.clientY-L.y)>9)lpClear();
-    const P=MOB.pend;if(P&&P.id===e.pointerId&&!P.sent){if(Math.hypot(e.clientX-P.x,e.clientY-P.y)>9)flush();else{e.stopImmediatePropagation();return;}}},true);
+    const P=MOB.pend;if(P&&P.id===e.pointerId&&!P.sent){if(P.aim||(Math.hypot(e.clientX-P.x,e.clientY-P.y)>9&&mobAimTool())){/* rajzoló eszköz: az ujj célzásként mozog (élő előnézet, illesztés), felengedéskor kerül le a pont */P.aim=true;clearTimeout(P.tm);lpClear();e.stopImmediatePropagation();const m=clone(e,'pointermove');Object.defineProperty(m,'buttons',{value:0});fire(document.elementFromPoint(e.clientX,e.clientY)||sv,m);return;}
+      if(Math.hypot(e.clientX-P.x,e.clientY-P.y)>9)flush();else{e.stopImmediatePropagation();return;}}},true);
   const up=e=>{if(e._mob||e.pointerType!=='touch'||!MOB.ptr.has(e.pointerId))return;MOB.ptr.delete(e.pointerId);lpClear();
     if(MOB.swallow.has(e.pointerId)){MOB.swallow.delete(e.pointerId);e.stopImmediatePropagation();e.preventDefault();if(!MOB.ptr.size){MOB.pinch=null;MOB.swallow.clear();try{bldAll();}catch(x){}}else if(MOB.pinch&&!MOB.pinch.one){/* egy ujj maradt: a nagyítás véget ér, a maradék ujj nem indít műveletet */MOB.pinch=null;}return;}
-    const P=MOB.pend;if(P&&P.id===e.pointerId){MOB.pend=null;if(!P.sent){/* rövid koppintás: lenyomás + felengedés azonnal */e.stopImmediatePropagation();e.preventDefault();P.sent=true;clearTimeout(P.tm);fire(P.tg,P.down);const tg2=document.elementFromPoint(e.clientX,e.clientY)||P.tg;fire(tg2,clone(e,'pointerup'));}}};
+    const P=MOB.pend;if(P&&P.id===e.pointerId){MOB.pend=null;if(!P.sent){if(P.aim){e.stopImmediatePropagation();e.preventDefault();P.sent=true;const tg3=document.elementFromPoint(e.clientX,e.clientY)||sv;fire(tg3,clone(e,'pointerdown'));fire(tg3,clone(e,'pointerup'));return;}/* rövid koppintás: lenyomás + felengedés azonnal */e.stopImmediatePropagation();e.preventDefault();P.sent=true;clearTimeout(P.tm);fire(P.tg,P.down);const tg2=document.elementFromPoint(e.clientX,e.clientY)||P.tg;fire(tg2,clone(e,'pointerup'));}}};
   window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch'||!MOB.ptr.has(e.pointerId))return;MOB.ptr.delete(e.pointerId);MOB.swallow.delete(e.pointerId);lpClear();if(!MOB.ptr.size)MOB.pinch=null;const P=MOB.pend;if(P&&P.id===e.pointerId){clearTimeout(P.tm);MOB.pend=null;}},true);
   sv.addEventListener('contextmenu',e=>{if(e.isTrusted&&mobCoarse()&&MOB.ptr.size){/* a böngésző saját hosszú nyomás menüje helyett a miénk fut */e.preventDefault();e.stopImmediatePropagation();}},true);}
 {const f0=bldTool;bldTool=function(){const r=f0.apply(this,arguments);try{mobSync();}catch(x){}return r;};}
+/* zsúfoltság csökkentése helyszíni módban: kis nagyításnál (70 px/m alatt) a másodlagos feliratok rejtve, így a szerkeszthető méretek olvashatók maradnak */
+function mobDecl(){const sv=$('bSvg');if(sv)sv.classList.toggle('mdecl',!!(MOB.on&&!MOB.lblAll&&BV.k<70));}
+{const f0=bldDraw;bldDraw=function(){try{mobDecl();}catch(x){}return f0.apply(this,arguments);};}
+/* helyszíni módban csak a kijelölt fal(ak)hoz tartozó szerkeszthető belső méretek látszanak (a többi a Feliratok gombbal) */
+{const f0=idimList;idimList=function(L){const D=f0.apply(this,arguments);try{if(MOB.on&&!MOB.lblAll&&BT.sel&&BT.sel.length){const S=new Set(BT.sel),F=D.filter(d=>d&&((d.lo&&S.has(d.lo.id))||(d.hi&&S.has(d.hi.id))));if(F.length)return F;}}catch(x){}return D;};}
+/* helyszíni módban a „Teljes” nézet az aktuális szint rajzára illeszt, a vezérlősorok helyét kihagyva */
+function mobFit(){const L=bldLvl(),sv=$('bSvg');if(!L||!sv)return false;const P=[];L.walls.forEach(W=>P.push([W.x1,W.y1],[W.x2,W.y2]));(L.slabs||[]).forEach(S=>P.push(...S.pts));(L.cols||[]).forEach(C=>P.push([C.x,C.y]));if(P.length<2)return false;
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),r=sv.getBoundingClientRect(),padL=14,padR=72,padT=92,padB=88,m=2.7;
+  const k=Math.max(3,Math.min(3000,Math.min((r.width-padL-padR)/Math.max(0.5,x1-x0+2*m),(r.height-padT-padB)/Math.max(0.5,y1-y0+2*m))));BV.k=k;
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,sx=padL+(r.width-padL-padR)/2,sy=padT+(r.height-padT-padB)/2;BV.x=cx-sx/k;BV.y=cy-(r.height-sy)/k;bldAll();return true;}
+if(typeof bldFast==='function'){const f0=bldFast;bldFast=function(){try{mobDecl();}catch(x){}return f0.apply(this,arguments);};}
 {const f0=bldInit;bldInit=function(){const r=f0.apply(this,arguments);try{mobInit();if(BLD&&mobCoarse()&&innerWidth<1000&&!MOB.on&&!BT._mobAuto){BT._mobAuto=1;mobFs(true);}}catch(x){}return r;};}
 setTimeout(()=>{try{mobInit();}catch(x){}},0);
 /* telefonon / tableten (érintőképernyő, keskeny kijelző) indításkor rögtön az alaprajz-szerkesztő jön be: üres épület (földszint + tetőtér) teljes képernyőn; szint az „Adatok” lapon adható hozzá, projektfájl a „Megnyit” gombbal */
