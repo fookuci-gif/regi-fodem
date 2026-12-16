@@ -3332,7 +3332,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1091';window.APP_BUILD='2026-12-16 17:16';
+window.APP_VER='v1102';window.APP_BUILD='2026-12-16 17:52';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -8821,6 +8821,8 @@ function mobCoarse(){try{return matchMedia('(pointer:coarse)').matches;}catch(x)
 function mobCss(){if($('mobCss'))return;const st=document.createElement('style');st.id='mobCss';st.textContent=`
 body.bfs header,body.bfs #bTop,body.bfs .bleft,body.bfs #bLoadP,body.bfs footer{display:none!important}
 body.bfs{overflow:hidden}
+html:has(body.bfs){overflow:hidden;overscroll-behavior:none}
+body.bfs #bCtx{max-width:calc(100vw - 76px);max-height:calc(100vh - 170px);overflow:auto}
 body.bfs #bMain .bed{display:block}
 body.bfs #bMain .bmid>div:first-child{position:fixed;inset:0;z-index:45;background:#fbfcfd}
 body.bfs #bSvg{height:100vh;height:100dvh;min-height:0;border:0;border-radius:0}
@@ -8859,10 +8861,11 @@ function mobBar(){let B=$('mobBar');if(B)return B;B=document.createElement('div'
   document.body.appendChild(B);
   {/* gyakori műveletek: függőleges oszlop a jobb szélen, mindig kézközelben */const A=document.createElement('div');A.id='mobAct';['esc','undo','redo','del','zin','zout','fit'].forEach(k=>{const x=B.querySelector(`[data-ma="${k}"]`);if(x)A.appendChild(x);});document.body.appendChild(A);A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();B.dispatchEvent(new CustomEvent('mobact',{detail:b}));});
    B.addEventListener('mobact',e=>{const b=e.detail;b.setAttribute('data-tmp','1');const ev=new MouseEvent('click',{bubbles:true});B.appendChild(b);b.dispatchEvent(ev);A.insertBefore(b,A.children[['esc','undo','redo','del','zin','zout','fit'].indexOf(b.dataset.ma)]||null);b.removeAttribute('data-tmp');});}
+  /* a gombok nem veszik el a fókuszt a nyitott méretmezőtől (így a Kész a beírt értéket alkalmazza) */['mousedown','pointerdown'].forEach(t=>{B.addEventListener(t,e=>{if(e.target.closest('button'))e.preventDefault();});});setTimeout(()=>{const A=$('mobAct');if(A)['mousedown','pointerdown'].forEach(t=>A.addEventListener(t,e=>{if(e.target.closest('button'))e.preventDefault();}));},0);
   B.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const m=$('mobOpMenu');if(m&&b.dataset.mt!=='op')m.remove();
     if(b.dataset.mt){const t=b.dataset.mt;if(t==='op'){mobOpMenu(b);return;}mobTool(t);return;}
     const a=b.dataset.ma;
-    if(a==='esc'){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)){/* nyitott méretmező: a Kész alkalmazza */ae.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));if(document.activeElement===ae)ae.blur();}else mobKey('Escape');}
+    if(a==='esc'){const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)){/* nyitott méretmező: a Kész alkalmazza */ae.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}));if(document.activeElement===ae)ae.blur();}else mobDone();}
     else if(a==='undo'){const u=$('bUndo');if(u)u.click();}
     else if(a==='redo'){const u=$('bRedo');if(u)u.click();}
     else if(a==='del'){if(!(BT.sel||[]).length){stMsg('Előbb jelölj ki egy elemet (Kijelöl eszköz, koppintás az elemre).');return;}mobKey('Delete');}
@@ -8883,9 +8886,17 @@ function mobOpMenu(btn){let m=$('mobOpMenu');if(m){m.remove();return;}m=document
 function mobNoKbd(){/* érintőképernyőn ne ugorjon fel magától a billentyűzet (az eszközváltás a vastagság mezőre fókuszál) */setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&MOB.on&&(mobCoarse()||String(LS.get('regiFodem.mobTest',null))==='1'))a.blur();},0);}
 function mobTool(t){const b=document.querySelector(`#bTools [data-tool="${t}"]`);if(b)b.click();else{try{bldTool(t);}catch(x){}}mobSync();mobNoKbd();}
 function mobKey(k){const ev=new KeyboardEvent('keydown',{key:k,code:k,bubbles:true,cancelable:true});(document.activeElement&&document.activeElement!==document.body&&document.activeElement.tagName!=='INPUT'?document.activeElement:document).dispatchEvent(ev);setTimeout(mobSync,30);}
+/* Kész: a folyamatban lévő rajzolás lezárása – a már lerakott elemek maradnak, az eszköz nem vált (az Esc a kijelölés eszközre váltana) */
+function mobDone(){const m=$('bCtx');if(m&&!m.classList.contains('hidden')){m.classList.add('hidden');return;}
+  if(BT.draw||BT.chain&&BT.chain.length){const n=(BT.chain||[]).length;BT.draw=null;BT.chain=[];BT.lock=null;try{trkHide();}catch(x){}bldAll();stMsg(n?`Kész: ${n} falszakasz lerakva. Új fal: koppints a kezdőpontra.`:'A félbehagyott elem elvetve (még nem volt végpontja). Koppints a kezdőpontra.');return;}
+  if(BT.xop||BT.javDraw||BT.opPend){mobKey('Escape');return;}
+  if((BT.sel||[]).length){BT.sel=[];bldAll();return;}}
+/* a hosszú nyomás felengedésekor keletkező kattintás ne válasszon ki menüpontot az ujj alatt */
+document.addEventListener('click',e=>{if(MOB.noClick&&Date.now()<MOB.noClick&&!(e.target.closest&&e.target.closest('#mobBar,#mobAct'))){MOB.noClick=0;e.preventDefault();e.stopImmediatePropagation();}},true);
+function mobCtxClamp(){/* a helyi menü ne lógjon ki a képernyőből (különben a telefon böngészője kicsinyít, és a vezérlősor kicsúszik) */setTimeout(()=>{const m=$('bCtx');if(!m||m.classList.contains('hidden'))return;const r=m.getBoundingClientRect(),W=innerWidth,H=innerHeight;let dx=0,dy=0;if(r.right>W-66)dx=W-66-r.right;if(r.left+dx<4)dx=4-r.left;if(r.bottom>H-72)dy=H-72-r.bottom;if(r.top+dy<4)dy=4-r.top;if(dx||dy){m.style.left=(parseFloat(m.style.left)||0)+dx+'px';m.style.top=(parseFloat(m.style.top)||0)+dy+'px';}try{if(scrollX||scrollY)scrollTo(0,0);}catch(x){}},0);}
 function mobCtxCenter(){/* helyi menü a kijelölt elemen (vagy a képernyő közepén) */const sv=$('bSvg');if(!sv)return;let x,y;const id=(BT.sel||[])[0];const el=id&&sv.querySelector(`[data-id="${id}"]`);
   if(el){const r=el.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2;}else{const r=sv.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2;}
-  const tg=document.elementFromPoint(x,y)||sv;tg.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:x,clientY:y,button:2}));}
+  const tg=document.elementFromPoint(x,y)||sv;tg.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:x,clientY:y,button:2}));mobCtxClamp();}
 function mobSync(){try{if(MOB.on)mobPalCol();}catch(x){}const B=$('mobBar');if(!B)return;const t=BT.tool||'';B.querySelectorAll('[data-mt]').forEach(b=>{const k=b.dataset.mt;b.classList.toggle('on',k==='op'?/^(op:|hole|beam|chim|dim)/.test(t):t===k);});}
 function mobPalCol(){const P=$('bPropPal');if(!P||P._mob)return;P._mob=1;P.classList.add('mcol');P.addEventListener('click',e=>{if(!MOB.on)return;const bar=e.target.closest('#bPalBar');if(bar&&!e.target.closest('button'))P.classList.toggle('mcol');},true);}
 function mobFs(on){mobCss();mobBar();try{mobPalCol();const P=$('bPropPal');if(P&&on)P.classList.add('mcol');}catch(x){}MOB.on=on;document.body.classList.toggle('bfs',on);if(!on)document.body.classList.remove('bsheet');
@@ -8910,7 +8921,7 @@ function mobTouch(sv){const W=(x,y)=>{const r=sv.getBoundingClientRect();return 
     if(BT.tool==='pan'){MOB.pinch={d0:0,k0:BV.k,w0:W(e.clientX,e.clientY),one:true};MOB.swallow.add(e.pointerId);return;}
     const tg=e.target,P={id:e.pointerId,tg,down:clone(e,'pointerdown'),x:e.clientX,y:e.clientY,sent:false,moves:[]};MOB.pend=P;P.tm=setTimeout(flush,90);
     lpClear();MOB.lp={x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(()=>{const L=MOB.lp;if(!L)return;MOB.lp=null;flush();BT.drag=null;BT._dblPend=null;MOB.swallow.add(L.id);try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}
-      const t2=document.elementFromPoint(L.x,L.y)||sv;t2.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:L.x,clientY:L.y,button:2}));},560)};},true);
+      const t2=document.elementFromPoint(L.x,L.y)||sv;MOB.noClick=Date.now()+700;t2.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:L.x,clientY:L.y,button:2}));mobCtxClamp();},560)};},true);
   window.addEventListener('pointermove',e=>{if(e._mob||e.pointerType!=='touch'||!MOB.ptr.has(e.pointerId))return;const p=MOB.ptr.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY;}
     if(MOB.pinch){e.stopImmediatePropagation();e.preventDefault();const Z=MOB.pinch,r=sv.getBoundingClientRect();let mx,my,k=Z.k0;
       if(Z.one){mx=e.clientX;my=e.clientY;}else{const v=[...MOB.ptr.values()];if(v.length<2)return;mx=(v[0].x+v[1].x)/2;my=(v[0].y+v[1].y)/2;k=Math.max(3,Math.min(3000,Z.k0*Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)/Z.d0));}
@@ -9030,11 +9041,11 @@ function rmPanSync(){const P=$('bRmPan');try{$('bSvg').classList.toggle('rmmode'
   $('rmHint').textContent=Y.rooms.length?'Koppints egy helyiségbe: az lesz a kiinduló (az új helyiség mellé kerül a választott irányban), és a „Kijelölt módosítása / törlése” erre vonatkozik.':'Az első helyiség bal alsó belső sarka a rajzra koppintva adható meg (alapból 0;0). Írd be az x, majd y belső méretet, Enter.';}
 function rmSvg(){const L=bldLvl();if(!L||!L.rmLay||!L.rmLay.rooms.length||BT.tool!=='room')return '';let h='<g id="rmLayG" style="pointer-events:none">';
   L.rmLay.rooms.forEach(R=>{const a=bdS(R.x0,R.y0+R.Y),b=bdS(R.x0+R.X,R.y0),on=R.id===RMS.anchor;h+=`<rect x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]}" height="${b[1]-a[1]}" fill="${on?'#1f4e78':'#0ea5e9'}" fill-opacity="${on?0.16:0.07}" stroke="${on?'#1f4e78':'#0284c7'}" stroke-width="${on?2.5:1.2}" stroke-dasharray="${on?'':'5 3'}"/>`;
-    const c=bdS(R.x0+R.X/2,R.y0+R.Y/2);h+=`<text x="${c[0]}" y="${c[1]-3}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e78">${R.id.toUpperCase()}</text><text x="${c[0]}" y="${c[1]+12}" text-anchor="middle" font-size="11.5" fill="#1f4e78">${uFmt(R.X)} × ${uFmt(R.Y)}</text>`;});
+    const c=bdS(R.x0+R.X/2,R.y0+R.Y/2);h+=`<text x="${c[0]}" y="${c[1]-3}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e78">${rmName(R)}</text>${b[0]-a[0]>96?`<text x="${c[0]}" y="${c[1]+12}" text-anchor="middle" font-size="11.5" fill="#1f4e78">${uFmt(R.X)} × ${uFmt(R.Y)}</text>`:''}`;});
   if(!L.rmLay.rooms.length&&RMS.org){}return h+'</g>';}
 {const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);try{const sv=$('bSvg');if(sv&&BT.tool==='room'){const o=sv.querySelector('#rmLayG');if(o)o.remove();sv.insertAdjacentHTML('beforeend',rmSvg());}rmPanSync();}catch(x){}return r;};}
-{const f0=bldTool;bldTool=function(t){const r=f0.apply(this,arguments);try{if(t==='room'){rmPan();const Y=rmL();if(!RMS.anchor&&Y.rooms.length)RMS.anchor=Y.rooms[Y.rooms.length-1].id;BT.draw=null;}rmPanSync();if(t==='room')bldDraw();}catch(x){}return r;};}
-window.addEventListener('pointerdown',e=>{if(BT.tool!=='room'||!BLD||e.button!==0)return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg')))return;if(e.pointerType==='touch'&&!e._mob)return;
+{const f0=bldTool;bldTool=function(t){const r=f0.apply(this,arguments);try{if(t==='room'){rmPan();stMsg(rmL().rooms.length?'Helyiségek: kattints (koppints) a kiinduló helyiségbe, válassz irányt, írd be az x, majd y belső méretet (Enter). Végigmérés: a panel „Végigmérés” fülén.':'Helyiségek: írd be az első helyiség belső méreteit – x, Enter, y, Enter (a bal alsó belső sarok áthelyezéséhez kattints a rajzra). Végigmérés: a „Végigmérés” fülön.');const Y=rmL();if(!RMS.anchor&&Y.rooms.length)RMS.anchor=Y.rooms[Y.rooms.length-1].id;BT.draw=null;}rmPanSync();if(t==='room')bldDraw();}catch(x){}return r;};}
+window.addEventListener('pointerdown',e=>{if(BT.tool!=='room'||!BLD||e.button!==0)return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg')))return;if(e.target.closest('[data-rmg]'))return;if(e.pointerType==='touch'&&!e._mob)return;
   e.stopImmediatePropagation();e.preventDefault();const p=bdW(e),L=bldLvl(),Y=rmL(L),R=Y.rooms.find(Q=>rmIn(Q,p));
   if(R){RMS.anchor=R.id;$('rmX').value=uFmt(R.X);$('rmY').value=uFmt(R.Y);stMsg(`Kiinduló helyiség: ${R.id.toUpperCase()} (${uFmt(R.X)} × ${uFmt(R.Y)}). Az új helyiség ${({r:'jobbra',l:'balra',u:'felfelé',d:'lefelé'})[RMS.dir]} kerül mellé.`);bldDraw();return;}
   if(!Y.rooms.length){const g=BLD.set&&BLD.set.gridOn?BLD.set.grid:0.01;RMS.org={x0:+(Math.round(p[0]/g)*g).toFixed(4),y0:+(Math.round(p[1]/g)*g).toFixed(4)};stMsg(`Az első helyiség bal alsó belső sarka: ${uFmt(RMS.org.x0)}; ${uFmt(RMS.org.y0)}. Írd be az x, y méretet.`);return;}
@@ -9044,6 +9055,51 @@ setTimeout(()=>{try{const tb=$('bTools'),ref=tb&&tb.querySelector('[data-tool="w
 /* visszavonás: a helyiségkiosztás is a pillanatképbe kerül (csak ha van) */
 {const f0=hSnap;hSnap=function(){const s=f0.apply(this,arguments);try{if(!BLD.levels.some(l=>l.rmLay&&l.rmLay.rooms&&l.rmLay.rooms.length))return s;const w=JSON.parse(s);BLD.levels.forEach((l,i)=>{if(l.rmLay&&w[i]&&!w[i].__g)w[i].rmLay=l.rmLay;});return JSON.stringify(w);}catch(x){return s;}};}
 {const f0=hApply;hApply=function(s){let w=null;try{w=JSON.parse(s);}catch(x){}const r=f0.apply(this,arguments);try{if(w)BLD.levels.forEach((l,i)=>{const o=w[i]||{};if(o.rmLay)l.rmLay=JSON.parse(JSON.stringify(o.rmLay));else if(l.rmLay&&l.rmLay.rooms&&l.rmLay.rooms.length)l.rmLay.rooms=[];});if(typeof RMS!=='undefined'){const Y=bldLvl()&&bldLvl().rmLay;if(Y&&!Y.rooms.find(R=>R.id===RMS.anchor))RMS.anchor=Y.rooms.length?Y.rooms[Y.rooms.length-1].id:null;}}catch(x){}return r;};}
+
+/* ===== Végigmérés (17:19): egy irányban egymás után végigmért helyiségek → falszakaszok, a szakaszhatárokon merőleges közfallal.
+   x irányban n, y irányban m helyiség (n×m rács); a mért értékek a belső méretek; a közfalak vastagsága a rajzon élőben átírható (a többi helyiség eltolódik, a belső méretek maradnak). ===== */
+function rmGridRooms(Y){const G=Y.grid;Y.rooms=Y.rooms.filter(R=>!R.g);if(!G)return;let y=G.y0;G.ys.forEach((h,j)=>{let x=G.x0;G.xs.forEach((w,i)=>{Y.rooms.push({id:'g'+i+'_'+j,x0:+x.toFixed(4),y0:+y.toFixed(4),X:w,Y:h,g:1,ci:i,rj:j});x+=w+(G.gx[i]!=null?G.gx[i]:Y.tI)/100;});y+=h+(G.gy[j]!=null?G.gy[j]:Y.tI)/100;});}
+function rmName(R){return R.g?String.fromCharCode(65+R.ci)+(R.rj+1):String(R.id).toUpperCase();}
+function rmGridBuild(){const L=bldLvl(),Y=rmL(L),n=+$('rmGn').value|0,m=+$('rmGm').value|0;const xs=[],ys=[];
+  for(let i=0;i<n;i++){const v=uParse($('rmGx'+i).value);if(!(v>0.2)){stMsg(`Add meg az x irányú ${i+1}. mért értéket.`,'err');$('rmGx'+i).focus();return;}xs.push(+v.toFixed(4));}
+  for(let j=0;j<m;j++){const v=uParse($('rmGy'+j).value);if(!(v>0.2)){stMsg(`Add meg az y irányú ${j+1}. mért értéket.`,'err');$('rmGy'+j).focus();return;}ys.push(+v.toFixed(4));}
+  Y.tE=+$('rmTE').value||Y.tE;Y.tI=+$('rmTI').value||Y.tI;const old=Y.grid;
+  const G={x0:old?old.x0:(RMS.org?RMS.org.x0:0),y0:old?old.y0:(RMS.org?RMS.org.y0:0),xs,ys,gx:xs.slice(0,-1).map((_,i)=>old&&old.gx[i]!=null?old.gx[i]:Y.tI),gy:ys.slice(0,-1).map((_,j)=>old&&old.gy[j]!=null?old.gy[j]:Y.tI)};
+  const tmp={...Y,grid:G,rooms:Y.rooms.slice()};rmGridRooms(tmp);const free=tmp.rooms.filter(R=>!R.g),gr=tmp.rooms.filter(R=>R.g);const hit=free.find(F=>gr.some(R=>rmOverlap({tI:Y.tI,rooms:[F]},R)));
+  if(hit){stMsg(`A végigmért kiosztás átfedne a(z) ${rmName(hit)} helyiséggel.`,'err');return;}
+  bPush();Y.grid=G;rmGridRooms(Y);RMS.anchor=null;BT.sel=[];rmApply(L);bldAll();rmPanSync();try{if(MOB.on)mobFit();}catch(x){}
+  stMsg(`Végigmérés: ${n} × ${m} helyiség (${xs.map(v=>uFmt(v)).join(' + ')} × ${ys.map(v=>uFmt(v)).join(' + ')}). A közfalak vastagsága a rajzon a narancs feliratra koppintva írható át.`,'ok');}
+function rmGridFields(){const n=Math.max(1,Math.min(12,+$('rmGn').value|0)),m=Math.max(1,Math.min(12,+$('rmGm').value|0)),G=rmL().grid,box=$('rmGf');
+  const inp=(id,v,ph)=>`<input id="${id}" inputmode="decimal" placeholder="${ph}" value="${v!=null?uFmt(v):''}" style="width:64px">`;
+  box.innerHTML=`<div class="rmr"><b>x:</b>${Array.from({length:n},(_,i)=>inp('rmGx'+i,G&&G.xs.length===n?G.xs[i]:null,String.fromCharCode(65+i))).join('')}</div><div class="rmr"><b>y:</b>${Array.from({length:m},(_,j)=>inp('rmGy'+j,G&&G.ys.length===m?G.ys[j]:null,String(j+1))).join('')}</div><div class="rmr"><button type="button" class="primary" id="rmGok">Létrehozás / frissítés</button>${G?'<button type="button" id="rmGdel">Végigmérés törlése</button>':''}</div>`;
+  const ids=[...Array.from({length:n},(_,i)=>'rmGx'+i),...Array.from({length:m},(_,j)=>'rmGy'+j)];
+  ids.forEach((id,k)=>{$(id).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(k<ids.length-1){$(ids[k+1]).focus();$(ids[k+1]).select();}else rmGridBuild();}};});
+  $('rmGok').onclick=rmGridBuild;if($('rmGdel'))$('rmGdel').onclick=()=>{const L=bldLvl(),Y=rmL(L);bPush();Y.grid=null;rmGridRooms(Y);rmApply(L);bldAll();rmGridFields();rmPanSync();};
+  if(!(typeof mobCoarse==='function'&&mobCoarse())&&ids.length)setTimeout(()=>{$(ids[0]).focus();},0);}
+function rmModeUI(){const P=rmPan();if($('rmMode'))return;const h=P.querySelector('.rmh');const d=document.createElement('div');d.className='rmr';d.innerHTML='<span class="rmseg" id="rmMode"><button type="button" data-m="one" class="on">Egyenként</button><button type="button" data-m="grid">Végigmérés</button></span>';h.after(d);
+  const g=document.createElement('div');g.id='rmGrid';g.style.display='none';g.innerHTML='<div class="rmr"><label>x irányban<input id="rmGn" inputmode="numeric" value="3" style="width:40px"></label><label>y irányban<input id="rmGm" inputmode="numeric" value="2" style="width:40px"></label><span class="small">helyiség</span><button type="button" id="rmGgo">Mezők</button></div><div id="rmGf"></div>';d.after(g);
+  ['rmGn','rmGm'].forEach(id=>{$(id).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();rmGridFields();}};$(id).onchange=rmGridFields;});$('rmGgo').onclick=rmGridFields;
+  const one=[...P.querySelectorAll('.rmr')].filter(r=>r.querySelector('#rmX,#rmDir'));
+  $('rmMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;RMS.mode=b.dataset.m;$('rmMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const gr=RMS.mode==='grid';g.style.display=gr?'':'none';one.forEach(r=>r.style.display=gr?'none':'');if(gr){const G=rmL().grid;if(G){$('rmGn').value=G.xs.length;$('rmGm').value=G.ys.length;}rmGridFields();}};}
+{const f0=rmPan;rmPan=function(){const had=!!$('bRmPan');const P=f0.apply(this,arguments);if(!had)try{rmModeUI();}catch(x){}return P;};}
+/* élő vastagság-feliratok a végigmért közfalakon és a külső falon */
+function rmGridSvg(){const L=bldLvl(),Y=L&&L.rmLay,G=Y&&Y.grid;if(!G||BT.tool!=='room')return '';let h='<g id="rmGridG">';const H=G.ys.reduce((a,b)=>a+b,0)+G.gy.reduce((a,b)=>a+b/100,0),W=G.xs.reduce((a,b)=>a+b,0)+G.gx.reduce((a,b)=>a+b/100,0);
+  const lab=(k,x,y,v,rot)=>{const p=bdS(x,y);return `<g data-rmg="${k}" style="cursor:pointer" transform="translate(${p[0]},${p[1]})${rot?' rotate(-90)':''}"><rect x="-17" y="-10" width="34" height="19" rx="9" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/><text data-rmg="${k}" x="0" y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">${fmt(v,v%1?1:0)}</text></g>`;};
+  let x=G.x0;G.xs.forEach((w,i)=>{x+=w;if(i<G.gx.length){const t=G.gx[i];h+=lab('x:'+i,x+t/200,G.y0+G.ys[0]*0.5,t,false);x+=t/100;}});
+  let y=G.y0;G.ys.forEach((hh,j)=>{y+=hh;if(j<G.gy.length){const t=G.gy[j];h+=lab('y:'+j,G.x0+G.xs[0]*0.5,y+t/200,t,false);y+=t/100;}});
+  h+=lab('e',G.x0-Y.tE/200,G.y0+G.ys[0]*0.5,Y.tE,false);return h+'</g>';}
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);try{const sv=$('bSvg');if(sv){const o=sv.querySelector('#rmGridG');if(o)o.remove();if(BT.tool==='room')sv.insertAdjacentHTML('beforeend',rmGridSvg());}}catch(x){}return r;};}
+function rmGridThk(k,v){const L=bldLvl(),Y=rmL(L),G=Y.grid;if(!G)return;const t=+String(v).replace(',','.');if(!(t>=3&&t<=90)){stMsg('Érvénytelen falvastagság (3–90 cm).','err');return;}
+  bPush();if(k==='e'){Y.tE=t;}else{const [a,i]=k.split(':');(a==='x'?G.gx:G.gy)[+i]=t;}rmGridRooms(Y);rmApply(L);bldAll();rmPanSync();stMsg(k==='e'?`Külső fal: ${t} cm.`:`${k[0]==='x'?String.fromCharCode(65+ +k.split(':')[1])+'–'+String.fromCharCode(66+ +k.split(':')[1]):(+k.split(':')[1]+1)+'–'+(+k.split(':')[1]+2)} közfal: ${t} cm (a belső méretek változatlanok, a következő helyiségek eltolódtak).`,'ok');}
+window.addEventListener('pointerdown',e=>{if(BT.tool!=='room'||!BLD)return;const g=e.target&&e.target.closest&&e.target.closest('[data-rmg]');if(!g)return;if(e.pointerType==='touch'&&!e._mob)return;e.stopImmediatePropagation();e.preventDefault();
+  const k=g.dataset.rmg,Y=rmL(),G=Y.grid,cur=k==='e'?Y.tE:(k[0]==='x'?G.gx:G.gy)[+k.split(':')[1]];inlNum(g,String(cur).replace('.',','),'Falvastagság [cm] – Enter / mellékattintás: alkalmaz, Esc: mégse',v=>rmGridThk(k,v));},true);
+/* a falpalettán átírt vastagság generált falon: a kiosztásba kerül (különben az újragenerálás felülírná) */
+{const f0=wThkSet;wThkSet=function(W,tCm,mode){try{const L=bldLvl(),Y=L&&L.rmLay;if(W&&W.rl&&Y){const G=Y.grid,ax=Math.abs(W.x1-W.x2)<1e-6;if(Math.abs((+W.t)-Y.tE)<1e-6&&tCm>0){bPush();Y.tE=+tCm;rmGridRooms(Y);rmApply(L);bldAll();return true;}
+      if(G){let x=G.x0,hit=null;if(ax){G.xs.forEach((w,i)=>{x+=w;if(i<G.gx.length){if(Math.abs(W.x1-(x+G.gx[i]/200))<1e-3)hit='x:'+i;x+=G.gx[i]/100;}});}else{let y=G.y0;G.ys.forEach((h,j)=>{y+=h;if(j<G.gy.length){if(Math.abs(W.y1-(y+G.gy[j]/200))<1e-3)hit='y:'+j;y+=G.gy[j]/100;}});}if(hit){rmGridThk(hit,tCm);return true;}}}}catch(x){}return f0.apply(this,arguments);};}
+{const f0=rmEdit;rmEdit=function(){const L=bldLvl(),Y=rmL(L),R=Y.rooms.find(r=>r.id===RMS.anchor);if(R&&R.g){const X=rmVal('rmX'),Yd=rmVal('rmY');if(!(X>0.3&&Yd>0.3))return;bPush();Y.grid.xs[R.ci]=+X.toFixed(4);Y.grid.ys[R.rj]=+Yd.toFixed(4);rmGridRooms(Y);rmApply(L);bldAll();rmPanSync();stMsg(`${rmName(R)}: az ${String.fromCharCode(65+R.ci)} oszlop ${uFmt(X)}, a(z) ${R.rj+1}. sor ${uFmt(Yd)} (végigmért kiosztás).`,'ok');return;}return f0.apply(this,arguments);};}
+{const f0=rmDel;rmDel=function(){const Y=rmL(),R=Y.rooms.find(r=>r.id===RMS.anchor);if(R&&R.g){stMsg('Végigmért helyiség egyenként nem törölhető – a Végigmérés fülön a darabszám csökkentésével vagy a „Végigmérés törlése” gombbal módosítható.','err');return;}return f0.apply(this,arguments);};}
+/* helyszíni módban a begépelt hossz iránya ortogonális módban a legközelebbi tengely (érintésnél nincs folyamatos egérmutató-irány) */
+{const f0=curDir;curDir=function(){const d=f0.apply(this,arguments);try{if(MOB.on&&!BT.lock&&$('bOrtho')&&$('bOrtho').checked&&d){return Math.abs(d[0])>=Math.abs(d[1])?[Math.sign(d[0])||1,0]:[0,Math.sign(d[1])||1];}}catch(x){}return d;};}
 </script>
 </body>
 </html>
