@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1128';window.APP_BUILD='2026-12-17 11:39';
+window.APP_VER='v1138';window.APP_BUILD='2026-12-17 12:50';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -8969,7 +8969,7 @@ if(document.readyState==='complete')setTimeout(mobAutoStart,50);else addEventLis
 
 /* ===== Helyiségenkénti felvétel (17:09): egymás melletti téglalap helyiségek belső méretekkel (x, majd y); a falak a helyiségkiosztásból
    generálódnak: külső fal a szabad oldalakon, közfal a szomszédos helyiségek között (a közfal vastagsága = a két belső sík távolsága). ===== */
-function rmL(L){L=L||bldLvl();if(!L.rmLay)L.rmLay={tE:38,tI:12,rooms:[]};return L.rmLay;}
+function rmL(L){L=L||bldLvl();if(!L.rmLay){const o={tE:38,tI:12,rooms:[]};if(BT.tool==='room')L.rmLay=o;return o;}return L.rmLay;}
 function rmIn(R,p,e){e=e||1e-6;return p[0]>R.x0+e&&p[0]<R.x0+R.X-e&&p[1]>R.y0+e&&p[1]<R.y0+R.Y-e;}
 /* a helyiség egy oldalának adott pontjánál a fal vastagsága [m]: a szemközti helyiségig mért köz (ha 2·külső falnál kisebb), egyébként a külső fal */
 function rmThkAt(Y,R,side,s){const tE=Y.tE/100,ax=side==='l'||side==='r',f=side==='l'?R.x0:side==='r'?R.x0+R.X:side==='b'?R.y0:R.y0+R.Y,sg=side==='l'||side==='b'?-1:1;let best=null;
@@ -9037,7 +9037,7 @@ function rmPan(){let P=$('bRmPan');if(P)return P;P=document.createElement('div')
   const host=$('bSvg').parentNode;host.appendChild(P);
   P.querySelector('#rmDir').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;RMS.dir=b.dataset.d;rmPanSync();};
   P.querySelector('#rmAl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;RMS.al=b.dataset.a;rmPanSync();};
-  $('rmMore').onclick=()=>{P.classList.toggle('more');$('rmMore').classList.toggle('on',P.classList.contains('more'));};if(!(typeof mobCoarse==='function'&&mobCoarse()))P.classList.add('more');
+  $('rmMore').onclick=()=>{P.classList.toggle('more');$('rmMore').classList.toggle('on',P.classList.contains('more'));};
   $('rmOk').onclick=rmAdd;$('rmEd').onclick=rmEdit;$('rmDl').onclick=rmDel;
   $('rmX').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('rmY').focus();$('rmY').select();}};
   $('rmY').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();rmAdd();}};
@@ -9052,7 +9052,7 @@ body.bfs #bRmPan{position:fixed;top:92px;left:6px;max-width:calc(100vw - 80px);z
   return P;}
 function rmPanSync(){const P=$('bRmPan');try{$('bSvg').classList.toggle('rmmode',BT.tool==='room');}catch(x){}if(!P)return;const on=BT.tool==='room'&&!!BLD;P.classList.toggle('on',on);if(!on)return;
   /* asztali gépen a panel a Tulajdonságok paletta helyére dokkol (nem takarja az alaprajzot) */
-  try{const PP=$('bPropPal'),dk=!MOB.on&&PP&&PP.offsetParent!==null&&PP.getBoundingClientRect().width>200;P.classList.toggle('dock',!!dk);if(dk){const r=PP.getBoundingClientRect();P.style.left=r.left+'px';P.style.top=r.top+'px';P.style.width=Math.max(300,r.width)+'px';P.style.maxHeight=(innerHeight-r.top-12)+'px';P.classList.add('more');}else{P.style.left=P.style.top=P.style.width=P.style.maxHeight='';}}catch(x){}const Y=rmL();
+  try{const PP=$('bPropPal'),dk=!MOB.on&&PP&&PP.offsetParent!==null&&PP.getBoundingClientRect().width>200;P.classList.toggle('dock',!!dk);if(dk){const r=PP.getBoundingClientRect();P.style.left=r.left+'px';P.style.top=r.top+'px';P.style.width=Math.max(300,r.width)+'px';P.style.maxHeight=(innerHeight-r.top-12)+'px';}else{P.style.left=P.style.top=P.style.width=P.style.maxHeight='';}}catch(x){}const Y=rmL();
   P.querySelectorAll('#rmDir [data-d]').forEach(b=>b.classList.toggle('on',b.dataset.d===RMS.dir));P.querySelectorAll('#rmAl [data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===RMS.al));
   if(document.activeElement!==$('rmTE'))$('rmTE').value=Y.tE;if(document.activeElement!==$('rmTI'))$('rmTI').value=Y.tI;
   const A=Y.rooms.find(R=>R.id===RMS.anchor);$('rmInfo').textContent=Y.rooms.length?`${Y.rooms.length} helyiség · kiinduló: ${A?A.id.toUpperCase():'–'}`:'';
@@ -9282,11 +9282,16 @@ function arcDlg(title,f0,apply){let b=$('bArcDlg');if(!b){b=document.createEleme
       arcDlg(rec?'Íves födémél módosítása':'Íves födémél',rec?+(rec.f*100).toFixed(1):50,v=>{bPush();const ok=slabArcSet(S,bi,v);if(ok===false){BH.pop();return false;}bldAll();stMsg(v?`Íves födémél: f = ${fmt(v,1)} cm.`:'A födémél visszaegyenesítve.','ok');});return;}
     return f0.apply(this,arguments);};}
 /* a helyi menü kiegészítése: fal → Íves fal…, kézi födém → Íves födémél… */
-document.addEventListener('contextmenu',e=>{try{if(!e.target.closest||!e.target.closest('#bSvg'))return;BT.ctxW=bdW(e);setTimeout(()=>{const m=$('bCtx');if(!m||m.classList.contains('hidden'))return;const f=BT.sel.length?byId(BT.sel[0]):null;if(!f)return;
-  if(f.k==='walls'&&!m.querySelector('[data-a=arcw]')){const b=document.createElement('button');b.type='button';b.dataset.a='arcw';b.textContent=f.o.arcG?'◠ Íves fal módosítása…':'◠ Íves fal…';const ref=m.querySelector('[data-a=split]');ref?ref.after(b):m.appendChild(b);}
-  if(f.k==='slabs'&&!m.querySelector('[data-a=arcs]')){const b=document.createElement('button');b.type='button';b.dataset.a='arcs';b.textContent='◠ Ez a födémél ívesen…';m.appendChild(b);}},0);}catch(x){}});
+window.addEventListener('contextmenu',e=>{try{if(!e.target.closest||!e.target.closest('#bSvg'))return;BT.ctxW=bdW(e);setTimeout(()=>{const m=$('bCtx');if(!m||m.classList.contains('hidden'))return;const f=BT.sel.length?byId(BT.sel[0]):null;if(!f)return;
+  if(f.k==='walls'&&m.querySelector('[data-a=palopen]')&&!m.querySelector('[data-a=arcw]')){const b=document.createElement('button');b.type='button';b.dataset.a='arcw';b.textContent=f.o.arcG?'◠ Íves fal módosítása…':'◠ Íves fal…';const ref=m.querySelector('[data-a=split]');ref?ref.after(b):m.appendChild(b);}
+  if(f.k==='slabs'&&m.querySelector('[data-a=palopen]')&&!m.querySelector('[data-a=arcs]')){const b=document.createElement('button');b.type='button';b.dataset.a='arcs';b.textContent='◠ Ez a födémél ívesen…';m.appendChild(b);}},0);}catch(x){}},true);
 /* íves fal szakaszaihoz nem rajzolunk belső (zöld) méretet – az ív a nyílmagassággal szerkeszthető */
 {const f0=idimList;idimList=function(L){const D=f0.apply(this,arguments);try{return D.filter(d=>!(d&&((d.lo&&d.lo.arcG)||(d.hi&&d.hi.arcG))));}catch(x){return D;}};}
+/* panel egyszerűsítés (11:33): alapból csak a méret (x, y) + rövid súgó látszik; irány / igazítás / falvastagság a ⋯ mögött; a kijelölt helyiség gombjai csak kijelöléskor */
+{const f0=rmModeUI;rmModeUI=function(){const r=f0.apply(this,arguments);try{const P=$('bRmPan'),dirRow=$('rmDir')&&$('rmDir').closest('.rmr');if(dirRow)dirRow.classList.add('rmx');
+  if(!$('rmSelRow')){const row=document.createElement('div');row.className='rmr';row.id='rmSelRow';row.append($('rmEd'),$('rmDl'));const h=$('rmHint');h.parentNode.insertBefore(row,h);}
+  const st=document.createElement('style');st.textContent='#bRmPan{max-width:340px}#bRmPan.dock{max-width:none}#rmSelRow:empty{display:none}#bRmPan .rmh .small{font-weight:400}';document.head.appendChild(st);}catch(x){}return r;};}
+{const f0=rmPanSync;rmPanSync=function(){const r=f0.apply(this,arguments);try{const Y=rmL(),A=Y.rooms.find(R=>R.id===RMS.anchor),row=$('rmSelRow');if(row)row.style.display=A?'':'none';if(A&&$('rmEd'))$('rmEd').textContent=`${rmName(A)} módosítása`;if(A&&$('rmDl'))$('rmDl').textContent=`${rmName(A)} törlése`;const inf=$('rmInfo');if(inf)inf.textContent=Y.rooms.length?`${Y.rooms.length} helyiség`:'';}catch(x){}return r;};}
 </script>
 </body>
 </html>
