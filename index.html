@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1122';window.APP_BUILD='2026-12-17 11:04';
+window.APP_VER='v1128';window.APP_BUILD='2026-12-17 11:39';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -9033,7 +9033,7 @@ function rmPan(){let P=$('bRmPan');if(P)return P;P=document.createElement('div')
   <div class="rmr"><label>x<input id="rmX" inputmode="decimal" placeholder="belső x"></label><label>y<input id="rmY" inputmode="decimal" placeholder="belső y"></label><button type="button" id="rmOk" class="primary">+ Helyiség</button></div>
   <div class="rmr"><span>irány:</span><span class="rmseg" id="rmDir"><button type="button" data-d="r">→</button><button type="button" data-d="u">↑</button><button type="button" data-d="l">←</button><button type="button" data-d="d">↓</button></span><span>igazítás:</span><span class="rmseg" id="rmAl"><button type="button" data-a="s">alul/bal</button><button type="button" data-a="e">felül/jobb</button></span></div>
   <div class="rmr rmx"><label>külső fal<input id="rmTE" inputmode="decimal" style="width:46px"></label><label>közfal<input id="rmTI" inputmode="decimal" style="width:46px"></label><span class="small">cm</span><button type="button" id="rmEd">Kijelölt módosítása</button><button type="button" id="rmDl">Kijelölt törlése</button></div>
-  <div class="small rmx" id="rmHint" style="color:#475569"></div>`;
+  <div class="small" id="rmHint" style="color:#475569"></div>`;
   const host=$('bSvg').parentNode;host.appendChild(P);
   P.querySelector('#rmDir').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;RMS.dir=b.dataset.d;rmPanSync();};
   P.querySelector('#rmAl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;RMS.al=b.dataset.a;rmPanSync();};
@@ -9057,7 +9057,7 @@ function rmPanSync(){const P=$('bRmPan');try{$('bSvg').classList.toggle('rmmode'
   if(document.activeElement!==$('rmTE'))$('rmTE').value=Y.tE;if(document.activeElement!==$('rmTI'))$('rmTI').value=Y.tI;
   const A=Y.rooms.find(R=>R.id===RMS.anchor);$('rmInfo').textContent=Y.rooms.length?`${Y.rooms.length} helyiség · kiinduló: ${A?A.id.toUpperCase():'–'}`:'';
   $('rmEd').disabled=!A;$('rmDl').disabled=!A;
-  $('rmHint').textContent=Y.rooms.length?'Koppints egy helyiségbe: az lesz a kiinduló (az új helyiség mellé kerül a választott irányban), és a „Kijelölt módosítása / törlése” erre vonatkozik.':'Az első helyiség bal alsó belső sarka a rajzra koppintva adható meg (alapból 0;0). Írd be az x, majd y belső méretet, Enter.';}
+  $('rmHint').textContent=Y.rooms.length?'Írd be a méretet, és kattints a rajzra egy meglévő helyiség mellé: arra az oldalra kerül, ahová kattintasz (a zöld keret mutatja). Helyiségbe kattintva kijelölöd (módosítás / törlés). Kilépés: Esc.':'Írd be a belső méreteket (x, y), majd kattints a rajzra: ott lesz a helyiség bal alsó sarka. Kilépés: Esc.';}
 function rmSvg(){const L=bldLvl();if(!L||!L.rmLay||!L.rmLay.rooms.length||BT.tool!=='room')return '';let h='<g id="rmLayG" style="pointer-events:none">';
   L.rmLay.rooms.forEach(R=>{const a=bdS(R.x0,R.y0+R.Y),b=bdS(R.x0+R.X,R.y0),on=R.id===RMS.anchor;if(on)h+=`<rect x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]}" height="${b[1]-a[1]}" fill="#1f4e78" fill-opacity="0.10" stroke="#1f4e78" stroke-width="2"/>`;
     const c=bdS(R.x0+R.X/2,R.y0+R.Y/2);h+=`<text x="${c[0]}" y="${c[1]-3}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e78">${rmName(R)}</text>${b[0]-a[0]>96?`<text x="${c[0]}" y="${c[1]+12}" text-anchor="middle" font-size="11.5" fill="#1f4e78">${uFmt(R.X)} × ${uFmt(R.Y)}</text>`:''}`;});
@@ -9066,9 +9066,10 @@ function rmSvg(){const L=bldLvl();if(!L||!L.rmLay||!L.rmLay.rooms.length||BT.too
 {const f0=bldTool;bldTool=function(t){const r=f0.apply(this,arguments);try{if(t==='room'){rmPan();stMsg(rmL().rooms.length?'Helyiségek: kattints (koppints) a kiinduló helyiségbe, válassz irányt, írd be az x, majd y belső méretet (Enter). Végigmérés: a panel „Végigmérés” fülén.':'Helyiségek: írd be az első helyiség belső méreteit – x, Enter, y, Enter (a bal alsó belső sarok áthelyezéséhez kattints a rajzra). Végigmérés: a „Végigmérés” fülön.');const Y=rmL();if(!RMS.anchor&&Y.rooms.length)RMS.anchor=Y.rooms[Y.rooms.length-1].id;BT.draw=null;}rmPanSync();if(t==='room')bldDraw();}catch(x){}return r;};}
 window.addEventListener('pointerdown',e=>{if(BT.tool!=='room'||!BLD||e.button!==0)return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg')))return;if(e.target.closest('[data-rmg]'))return;if(e.pointerType==='touch'&&!e._mob)return;
   e.stopImmediatePropagation();e.preventDefault();const p=bdW(e),L=bldLvl(),Y=rmL(L),R=Y.rooms.find(Q=>rmIn(Q,p));
-  if(R){RMS.anchor=R.id;$('rmX').value=uFmt(R.X);$('rmY').value=uFmt(R.Y);stMsg(`Kiinduló helyiség: ${R.id.toUpperCase()} (${uFmt(R.X)} × ${uFmt(R.Y)}). Az új helyiség ${({r:'jobbra',l:'balra',u:'felfelé',d:'lefelé'})[RMS.dir]} kerül mellé.`);bldDraw();return;}
-  if(!Y.rooms.length){const g=BLD.set&&BLD.set.gridOn?BLD.set.grid:0.01;RMS.org={x0:+(Math.round(p[0]/g)*g).toFixed(4),y0:+(Math.round(p[1]/g)*g).toFixed(4)};stMsg(`Az első helyiség bal alsó belső sarka: ${uFmt(RMS.org.x0)}; ${uFmt(RMS.org.y0)}. Írd be az x, y méretet.`);return;}
-  RMS.anchor=null;bldDraw();},true);
+  if(R){RMS.anchor=R.id;$('rmX').value=uFmt(R.X);$('rmY').value=uFmt(R.Y);stMsg(`Kijelölve: ${rmName(R)} (${uFmt(R.X)} × ${uFmt(R.Y)}) – módosítás / törlés a panelen; új helyiség: kattints mellé.`);bldDraw();return;}
+  /* 11:33: a beírt méretű helyiség oda kerül, ahová kattintasz – meglévő helyiség mellé kattintva a kattintás oldalára (az irány és az igazítás a kattintás helyéből) */
+  const C=rmCand(p);if(!C){stMsg('Előbb írd be a helyiség belső méreteit (x, y) a panelen, majd kattints a rajzra.','err');const i=$('rmX');if(i)i.focus();return;}
+  if(C.ov){stMsg(`Ide nem fér: átfedne a(z) ${rmName(C.ov)} helyiséggel.`,'err');return;}rmAddAt(C);},true);
 /* eszközgomb: asztali eszközsor + mobil eszköztár */
 setTimeout(()=>{try{const tb=$('bTools'),ref=tb&&tb.querySelector('[data-tool="wall"]');if(ref&&!tb.querySelector('[data-tool="room"]')){const b=document.createElement('button');b.type='button';b.dataset.tool='room';b.title='Helyiségenkénti felvétel: egymás melletti téglalap helyiségek belső méretekkel (x, y)';b.innerHTML='<b>⊞</b><span>Helyiségek</span>';ref.after(b);}}catch(x){}},0);
 /* visszavonás: a helyiségkiosztás is a pillanatképbe kerül (csak ha van) */
@@ -9220,6 +9221,72 @@ rmGridSync=function(L){const Y=L&&L.rmLay,G=Y&&Y.grid;if(!G)return 'none';const 
     const arr=vert?G.xs:G.ys;d.forEach((dv,k)=>{if(Math.abs(dv)<1e-4)return;if(k===0){if(vert)G.x0=+(G.x0+dv).toFixed(4);else G.y0=+(G.y0+dv).toFixed(4);arr[0]=+(arr[0]-dv).toFixed(4);}else if(k===arr.length){arr[k-1]=+(arr[k-1]+dv).toFixed(4);}else{arr[k-1]=+(arr[k-1]+dv).toFixed(4);arr[k]=+(arr[k]-dv).toFixed(4);}});};
   const snap=JSON.stringify(G);doAx(true);doAx(false);if(G.xs.concat(G.ys).some(v=>!(v>0.2))){Object.assign(G,JSON.parse(snap));return 'mismatch';}
   if(!moved)return bad?'mismatch':'same';rmGridRooms(Y);return 'synced';};
+/* ===== Helyiség lerakása kattintással + szellemkép (11:33) ===== */
+function rmDims(){const X=uParse(($('rmX')||{}).value||''),Yd=uParse(($('rmY')||{}).value||'');return X>0.3&&Yd>0.3?[+X.toFixed(4),+Yd.toFixed(4)]:null;}
+function rmCand(p){const d=rmDims();if(!d)return null;const L=bldLvl(),Y=rmL(L),[X,Yd]=d;
+  if(!Y.rooms.length){const g=BLD.set&&BLD.set.gridOn?BLD.set.grid:0.01;const R={x0:+(Math.round(p[0]/g)*g).toFixed(4),y0:+(Math.round(p[1]/g)*g).toFixed(4),X,Y:Yd};return {R,A:null,dir:null,al:null,ov:null};}
+  let A=null,ad=1e9;Y.rooms.forEach(Q=>{const dx=Math.max(Q.x0-p[0],0,p[0]-(Q.x0+Q.X)),dy=Math.max(Q.y0-p[1],0,p[1]-(Q.y0+Q.Y)),dd=Math.hypot(dx,dy);if(dd<ad){ad=dd;A=Q;}});
+  const ex=p[0]>A.x0+A.X?p[0]-(A.x0+A.X):p[0]<A.x0?A.x0-p[0]:0,ey=p[1]>A.y0+A.Y?p[1]-(A.y0+A.Y):p[1]<A.y0?A.y0-p[1]:0;
+  let dir=ex>=ey?(p[0]>A.x0+A.X/2?'r':'l'):(p[1]>A.y0+A.Y/2?'u':'d');const al=(dir==='r'||dir==='l')?(p[1]>A.y0+A.Y/2?'e':'s'):(p[0]>A.x0+A.X/2?'e':'s');
+  const q=rmPlace(Y,A,X,Yd,dir,al),R={x0:+q.x0.toFixed(4),y0:+q.y0.toFixed(4),X,Y:Yd};return {R,A,dir,al,ov:rmOverlap(Y,R)||null};}
+function rmAddAt(C){const L=bldLvl(),Y=rmL(L);Y.tE=+($('rmTE')||{}).value||Y.tE;Y.tI=+($('rmTI')||{}).value||Y.tI;
+  const R={id:'h'+(Y.rooms.filter(r=>!r.g).reduce((m,r)=>Math.max(m,+String(r.id).slice(1)||0),0)+1),...C.R};
+  bPush();Y.rooms.push(R);RMS.anchor=R.id;BT.sel=[];rmApply(L);RMS.sig=rmSig(L);bldAll();rmPanSync();
+  stMsg(`${rmName(R)}: ${uFmt(R.X)} × ${uFmt(R.Y)} lerakva${C.A?` (${({r:'jobbra',l:'balra',u:'felfelé',d:'lefelé'})[C.dir]} a(z) ${rmName(C.A)} mellé)`:''}. Következő: kattints a következő helyére (a méret megmarad), vagy írj új méretet. Kilépés: Esc.`,'ok');}
+function rmGhost(p){const sv=$('bSvg');if(!sv)return;let g=sv.querySelector('#rmGhost');if(!g){sv.insertAdjacentHTML('beforeend','<g id="rmGhost" style="pointer-events:none"></g>');g=sv.querySelector('#rmGhost');}
+  if(!p||BT.tool!=='room'){g.innerHTML='';return;}const L=bldLvl(),Y=rmL(L);if(Y.rooms.find(Q=>rmIn(Q,p))){g.innerHTML='';return;}const C=rmCand(p);if(!C){g.innerHTML='';return;}
+  const a=bdS(C.R.x0,C.R.y0+C.R.Y),b=bdS(C.R.x0+C.R.X,C.R.y0),col=C.ov?'#dc2626':'#16a34a';
+  g.innerHTML=`<rect x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]}" height="${b[1]-a[1]}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="2" stroke-dasharray="6 4"/><text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}">${C.ov?'nem fér':uFmt(C.R.X)+' × '+uFmt(C.R.Y)}</text>`;}
+window.addEventListener('pointermove',e=>{if(BT.tool!=='room'||!BLD)return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg')))return rmGhost(null);try{RMS.hov=bdW(e);rmGhost(RMS.hov);}catch(x){}},true);
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);try{if(BT.tool==='room'&&RMS.hov)rmGhost(RMS.hov);}catch(x){}return r;};}
+/* Esc: kilépés a Helyiségek eszközből (a beíró mezőkből is) */
+window.addEventListener('keydown',e=>{if(e.key!=='Escape'||BT.tool!=='room'||!BLD)return;const a=document.activeElement;if(a&&(a.id==='bNumInl'||a.id==='bIdimInl'))return;e.preventDefault();e.stopImmediatePropagation();if(a&&a.blur)a.blur();rmGhost(null);bldTool('sel');stMsg('Kiléptél a Helyiségek eszközből.');},true);
+/* beragadt állapotok: eszközváltáskor a félbehagyott műveletek (követő vonal, pontmozgatás) törlődnek; a falak nélkül maradt kiosztás törlődik */
+{const f0=bldTool;bldTool=function(t){try{if(t==='room'){BT.xop=null;BT.draw=null;BT.chain=[];BT.lock=null;BT.hover=null;try{trkHide();}catch(x){}const L=bldLvl(),Y=L&&L.rmLay;if(Y&&Y.rooms.length&&!L.walls.some(W=>W.rl)){Y.rooms=[];Y.grid=null;RMS.anchor=null;}}}catch(x){}const r=f0.apply(this,arguments);try{if(t==='room'){const b=document.querySelector(`#rmMode [data-m=${rmL().grid?'grid':'one'}]`);if(b)b.click();}if(t!=='room')rmGhost(null);}catch(x){}return r;};}
+/* ===== Íves falszakasz és íves födémél (11:33) =====
+   Az íves fal rövid egyenes szakaszokból áll (körív, nyílmagasság f), csoportként kezelve (W.arcG): egy kattintással az egész ív jelölődik ki,
+   a nyílmagasság utólag átírható, f = 0 visszaegyenesít. Az automatikus födém a helyiség kontúrját követi, így az íves falat is; kézi födém éle külön ívesíthető. */
+function arcPts(p1,p2,f,n){const c=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(Math.abs(f)<1e-4||c<1e-6)return [p1,p2];const R=(c*c/4+f*f)/(2*Math.abs(f)),u=[(p2[0]-p1[0])/c,(p2[1]-p1[1])/c],nl=[-u[1],u[0]],mid=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2],sg=Math.sign(f),
+  cen=[mid[0]-nl[0]*sg*(R-Math.abs(f)),mid[1]-nl[1]*sg*(R-Math.abs(f))],a1=Math.atan2(p1[1]-cen[1],p1[0]-cen[0]),a2=Math.atan2(p2[1]-cen[1],p2[0]-cen[0]);let da=a2-a1;
+  /* az ív a nl*sg oldalra domborodik */const tm=[mid[0]+nl[0]*f,mid[1]+nl[1]*f],am=Math.atan2(tm[1]-cen[1],tm[0]-cen[0]);const norm=x=>{while(x<=-Math.PI)x+=2*Math.PI;while(x>Math.PI)x-=2*Math.PI;return x;};
+  da=norm(da);const dm=norm(am-a1);if(Math.sign(dm)!==Math.sign(da)||Math.abs(dm)>Math.abs(da))da=da>0?da-2*Math.PI:da+2*Math.PI;
+  n=n||Math.max(6,Math.min(24,Math.ceil(Math.abs(da)*R/0.6)));const P=[];for(let i=0;i<=n;i++){const a=a1+da*i/n;P.push(i===0?p1.slice():i===n?p2.slice():[+(cen[0]+R*Math.cos(a)).toFixed(4),+(cen[1]+R*Math.sin(a)).toFixed(4)]);}return P;}
+function arcGroup(L,W){return W&&W.arcG?L.walls.filter(X=>X.arcG&&X.arcG.id===W.arcG.id).sort((a,b)=>a.arcG.i-b.arcG.i):[W];}
+function wArcSet(L,W,fCm){const G=arcGroup(L,W),A=G[0],Z=G[G.length-1],meta=W.arcG;const p1=meta?meta.p1.slice():[W.x1,W.y1],p2=meta?meta.p2.slice():[W.x2,W.y2],f=(+fCm||0)/100,c=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);
+  if(Math.abs(f)>c/2+1e-6){stMsg(`A nyílmagasság legfeljebb a húr fele lehet (${uFmt(c/2)} ${uDef()}).`,'err');return false;}
+  /* nyílások: helyzetük a húr mentén (arány) */const ids=new Set(G.map(X=>X.id));const ops=L.ops.filter(o=>ids.has(o.wid)).map(o=>{const X=L.walls.find(w=>w.id===o.wid),m=wAt(X,o.d+o.wd/2),t=((m[0]-p1[0])*(p2[0]-p1[0])+(m[1]-p1[1])*(p2[1]-p1[1]))/(c*c);return {o,t};});
+  /* előjel: + = kifelé (az épület / szint súlypontjától el) domborodik */let fi=f;{const u=[(p2[0]-p1[0])/(c||1),(p2[1]-p1[1])/(c||1)],nl=[-u[1],u[0]],ws=L.walls.filter(X=>!ids.has(X.id));if(ws.length){let cx=0,cy=0;ws.forEach(X=>{cx+=(X.x1+X.x2)/2;cy+=(X.y1+X.y2)/2;});cx/=ws.length;cy/=ws.length;const mid=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];if(nl[0]*(mid[0]-cx)+nl[1]*(mid[1]-cy)<0)fi=-f;}}
+  const base=JSON.parse(JSON.stringify(A));delete base.arcG;delete base.brkS;delete base.brkE;const keepId=A.id;
+  L.walls=L.walls.filter(X=>!ids.has(X.id)||X.id===keepId);const P=arcPts(p1,p2,fi);const gid=meta?meta.id:'a'+keepId;const out=[];
+  for(let i=0;i<P.length-1;i++){const X=i===0?L.walls.find(w=>w.id===keepId):{...JSON.parse(JSON.stringify(base)),id:nid()};Object.assign(X,{x1:P[i][0],y1:P[i][1],x2:P[i+1][0],y2:P[i+1][1]});if(P.length>2)X.arcG={id:gid,i,p1,p2,f:+f.toFixed(4)};else delete X.arcG;if(i>0)L.walls.push(X);out.push(X);}
+  ops.forEach(({o,t})=>{const k=Math.max(0,Math.min(out.length-1,Math.floor(t*out.length))),X=out[k],l=wLen(X),lt=t*out.length-k;let d=lt*l-o.wd/2;if(o.wd>l){d=0;}o.wid=X.id;o.d=+Math.max(0,Math.min(Math.max(0,l-o.wd),d)).toFixed(3);});
+  try{clampOps();}catch(x){}BT.sel=out.map(X=>X.id);return true;}
+{const f0=wLogical;wLogical=function(L,W){if(W&&W.arcG)return arcGroup(L,W);return f0.apply(this,arguments);};}
+/* kézi födém éle */
+function slabArcSet(S,i,fCm){const P=S.pts,a=P[i],b=P[(i+1)%P.length];S.arcs=S.arcs||[];/* ha ez az él egy korábbi ív része: a köztes pontok törlése */
+  let rec=S.arcs.find(r=>{const ia=P.findIndex(q=>Math.hypot(q[0]-r.p1[0],q[1]-r.p1[1])<1e-4),ib=P.findIndex(q=>Math.hypot(q[0]-r.p2[0],q[1]-r.p2[1])<1e-4);if(ia<0||ib<0)return false;const inside=(j)=>{let k=ia;while(k!==ib){if(k===j)return true;k=(k+1)%P.length;}return false;};return inside(i);});
+  let p1=a,p2=b;if(rec){const ia=P.findIndex(q=>Math.hypot(q[0]-rec.p1[0],q[1]-rec.p1[1])<1e-4);let k=(ia+1)%P.length;const del=[];while(Math.hypot(P[k][0]-rec.p2[0],P[k][1]-rec.p2[1])>1e-4){del.push(k);k=(k+1)%P.length;}S.pts=P.filter((q,j)=>!del.includes(j));p1=rec.p1;p2=rec.p2;S.arcs=S.arcs.filter(r=>r!==rec);}
+  const f=(+fCm||0)/100,c=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(Math.abs(f)>c/2+1e-6){stMsg('A nyílmagasság legfeljebb a húr fele lehet.','err');return false;}
+  let fi=f;{const u=[(p2[0]-p1[0])/(c||1),(p2[1]-p1[1])/(c||1)],nl=[-u[1],u[0]];let cx=0,cy=0;S.pts.forEach(q=>{cx+=q[0];cy+=q[1];});cx/=S.pts.length;cy/=S.pts.length;const md=[(p1[0]+p2[0])/2,(p1[1]+p2[1])/2];if(nl[0]*(md[0]-cx)+nl[1]*(md[1]-cy)<0)fi=-f;}
+  const Q=S.pts,ia=Q.findIndex(q=>Math.hypot(q[0]-p1[0],q[1]-p1[1])<1e-4);const mid=arcPts(p1,p2,fi).slice(1,-1);Q.splice(ia+1,0,...mid);if(mid.length)S.arcs.push({p1:p1.slice(),p2:p2.slice(),f});if(S.src==='auto')S.src='man';return true;}
+/* párbeszéd */
+function arcDlg(title,f0,apply){let b=$('bArcDlg');if(!b){b=document.createElement('div');b.id='bArcDlg';b.className='bfloat';b.style.cssText='position:fixed;z-index:97;background:#fff;border:1px solid #94a3b8;border-radius:10px;box-shadow:0 6px 18px #0003;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:8px;min-width:260px;left:50%;top:30%;transform:translateX(-50%)';document.body.appendChild(b);}
+  b.innerHTML=`<b>${title}</b><label>Nyílmagasság f <input id="arcF" inputmode="decimal" value="${String(f0).replace('.',',')}" style="width:80px"> cm</label><div class="small" style="color:#64748b">A húr közepének kitérése: + kifelé, − befelé domborodik. 0 = egyenes.</div><div style="display:flex;gap:6px"><button type="button" class="primary" data-ar="ok">Alkalmaz</button><button type="button" data-ar="flip">Másik oldalra</button><button type="button" data-ar="x">Mégse</button></div>`;
+  b.style.display='flex';const I=$('arcF');setTimeout(()=>{I.focus();I.select();},0);const close=()=>{b.style.display='none';};
+  b.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();b.querySelector('[data-ar=ok]').click();}if(e.key==='Escape')close();};
+  b.onclick=e=>{const t=e.target.closest('[data-ar]');if(!t)return;if(t.dataset.ar==='x'){close();return;}if(t.dataset.ar==='flip'){I.value=String(-(+I.value.replace(',','.')||0)).replace('.',',');return;}const v=+I.value.replace(',','.');if(!isFinite(v))return;if(apply(v)!==false)close();};}
+{const f0=ctxDo;ctxDo=function(a){if(a==='arcw'){const L=bldLvl(),f=byId(BT.sel[0]);if(!f||f.k!=='walls')return;const W=f.o,cur=W.arcG?W.arcG.f*100:Math.round(Math.min(wLen(W)/4,1)*100);$('bCtx').classList.add('hidden');
+      arcDlg(W.arcG?'Íves fal módosítása':'Íves fal',+cur.toFixed(1),v=>{bPush();const ok=wArcSet(L,W,v);if(ok===false){BH.pop();return false;}bldAll();stMsg(v?`Íves fal: f = ${fmt(v,1)} cm (${arcGroup(L,L.walls.find(x=>x.id===BT.sel[0])).length} szakasz). Módosítás: jobb klikk → Íves fal módosítása.`:'A fal visszaegyenesítve.','ok');});return;}
+    if(a==='arcs'){const L=bldLvl(),f=byId(BT.sel[0]);if(!f||f.k!=='slabs'||!BT.ctxW)return;const S=f.o,p=BT.ctxW;let bi=-1,bd=1e9;S.pts.forEach((q,i)=>{const r=S.pts[(i+1)%S.pts.length],l2=(r[0]-q[0])**2+(r[1]-q[1])**2||1,t=Math.max(0,Math.min(1,((p[0]-q[0])*(r[0]-q[0])+(p[1]-q[1])*(r[1]-q[1]))/l2)),d=Math.hypot(p[0]-q[0]-t*(r[0]-q[0]),p[1]-q[1]-t*(r[1]-q[1]));if(d<bd){bd=d;bi=i;}});$('bCtx').classList.add('hidden');
+      const rec=(S.arcs||[]).find(r=>true&&S.pts.some((q,j)=>j===bi)&&(()=>{const P=S.pts,ia=P.findIndex(q=>Math.hypot(q[0]-r.p1[0],q[1]-r.p1[1])<1e-4),ib=P.findIndex(q=>Math.hypot(q[0]-r.p2[0],q[1]-r.p2[1])<1e-4);if(ia<0||ib<0)return false;let k=ia;while(k!==ib){if(k===bi)return true;k=(k+1)%P.length;}return false;})());
+      arcDlg(rec?'Íves födémél módosítása':'Íves födémél',rec?+(rec.f*100).toFixed(1):50,v=>{bPush();const ok=slabArcSet(S,bi,v);if(ok===false){BH.pop();return false;}bldAll();stMsg(v?`Íves födémél: f = ${fmt(v,1)} cm.`:'A födémél visszaegyenesítve.','ok');});return;}
+    return f0.apply(this,arguments);};}
+/* a helyi menü kiegészítése: fal → Íves fal…, kézi födém → Íves födémél… */
+document.addEventListener('contextmenu',e=>{try{if(!e.target.closest||!e.target.closest('#bSvg'))return;BT.ctxW=bdW(e);setTimeout(()=>{const m=$('bCtx');if(!m||m.classList.contains('hidden'))return;const f=BT.sel.length?byId(BT.sel[0]):null;if(!f)return;
+  if(f.k==='walls'&&!m.querySelector('[data-a=arcw]')){const b=document.createElement('button');b.type='button';b.dataset.a='arcw';b.textContent=f.o.arcG?'◠ Íves fal módosítása…':'◠ Íves fal…';const ref=m.querySelector('[data-a=split]');ref?ref.after(b):m.appendChild(b);}
+  if(f.k==='slabs'&&!m.querySelector('[data-a=arcs]')){const b=document.createElement('button');b.type='button';b.dataset.a='arcs';b.textContent='◠ Ez a födémél ívesen…';m.appendChild(b);}},0);}catch(x){}});
+/* íves fal szakaszaihoz nem rajzolunk belső (zöld) méretet – az ív a nyílmagassággal szerkeszthető */
+{const f0=idimList;idimList=function(L){const D=f0.apply(this,arguments);try{return D.filter(d=>!(d&&((d.lo&&d.lo.arcG)||(d.hi&&d.hi.arcG))));}catch(x){return D;}};}
 </script>
 </body>
 </html>
