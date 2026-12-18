@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1328';window.APP_BUILD='2026-12-18 22:46';
+window.APP_VER='v1346';window.APP_BUILD='2026-12-19 00:05';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -4025,7 +4025,7 @@ function syncRooms(L){const R=bldRooms(L),old=L.rooms||[],nw=[];R.forEach(r=>{if
 function roomSlab(L,p){return L.slabs.find(S=>pip(p,S.pts));}
 function roomsSvg(L){let h='';const R=bldRooms(L),showR=layVis('r'),showT=layVis('td');if(!R.length)return h;
   R.forEach(r=>{if(!r.ip||r.area<0.3)return;const m=(L.rooms||[]).find(o=>o.ip&&pip(o.ip,r.pts))||{};const xs=r.pts.map(p=>p[0]),ys=r.pts.map(p=>p[1]),bx0=Math.min(...xs),bx1=Math.max(...xs),by0=Math.min(...ys),by1=Math.max(...ys);let lp=[(bx0*3+bx1)/4,(by0+by1*3)/4];if(!pip(lp,r.pts))lp=r.ip;const c=bdS(...lp);
-    if(showR){h+=`<polygon points="${PS(r.pts)}" fill="#fff3c4" fill-opacity="0.35" stroke="none" style="pointer-events:none"/>`;
+    if(showR){h+=`<polygon data-rmfill="${m.id||''}" points="${PS(r.pts)}" fill="#fff3c4" fill-opacity="0.35" stroke="none" style="pointer-events:none"/>`;
       h+=lblG('r:'+(m.id||''),`<text data-room="${m.id||''}" x="${c[0]}" y="${c[1]-2}" text-anchor="middle" font-size="13" font-weight="700" fill="#5d4300" style="paint-order:stroke" stroke="#fff" stroke-width="3">${esc(m.name||'Helyiség')}</text><text data-room="${m.id||''}" x="${c[0]}" y="${c[1]+13}" text-anchor="middle" font-size="11.5" fill="#5d4300" style="paint-order:stroke" stroke="#fff" stroke-width="3">${fmt(r.area,2)} m²</text>`);}
   });
   return h;}
@@ -6804,7 +6804,7 @@ function xdimApply(ax,a,b,v,other){const L=bldLvl(),k=ax?1:0,cur=b-a,d=v-cur;if(
 function xdimSvg(L){if(!L.walls.length||L.id==='rf')return '';const O=bldOutline(L);if(!O||O.length<3)return '';let A=0;O.forEach((p,i)=>{const q=O[(i+1)%O.length];A+=p[0]*q[1]-q[0]*p[1];});const ccw=A>0;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;O.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
   const E=O.map((p,i)=>{const q=O[(i+1)%O.length],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,u=[(q[0]-p[0])/l,(q[1]-p[1])/l];return {p,q,n:ccw?[u[1],-u[0]]:[-u[1],u[0]]};});
-  const px=1/BV.k,off0=(true?72:46)*px,gap=(true?38:26)*px,h0=[];let h='';
+  const px=1/BV.k,_mb=typeof MOB!=='undefined'&&MOB.on,off0=(_mb?36:72)*px,gap=(_mb?31:38)*px,h0=[];let h='';
   const sides=[{k:'S',ax:0,n:[0,-1],pos:i=>y0-off0-i*gap,full:true},{k:'W',ax:1,n:[-1,0],pos:i=>x0-off0-i*gap,full:true},{k:'N',ax:0,n:[0,1],pos:i=>y1+off0+i*gap},{k:'E',ax:1,n:[1,0],pos:i=>x1+off0+i*gap}];
   sides.forEach(S=>{const ax=S.ax,fe=E.filter(e=>e.n[0]*S.n[0]+e.n[1]*S.n[1]>0.999),cor=[];fe.forEach(e=>cor.push(e.p[ax],e.q[ax]));
     const r1=[...cor],r2=[...cor];let nop=0;
@@ -8395,7 +8395,7 @@ function view3D(){BT.viewOpen=view3D;const host=viewHost('3D nézet');const cv=d
     ov.width=W;ov.height=H;ov.style.width=cw+'px';ov.style.height=ch+'px';const x=ov.getContext('2d');x.clearRect(0,0,W,H);if(!P.length||st.walk)return;x.setTransform(dpr,0,0,dpr,0,0);
     const toC=p=>{const q=[p[0]-C.cam[0],p[1]-C.cam[1],p[2]-C.cam[2]];return [q[0]*C.r[0]+q[1]*C.r[1]+q[2]*C.r[2],q[0]*C.u[0]+q[1]*C.u[1]+q[2]*C.u[2],q[0]*C.f[0]+q[1]*C.f[1]+q[2]*C.f[2]];},F1=Math.min(cw,ch)*1.1,pr=p=>{const c=toC(p);return [cw/2+C.PX+F1*c[0]/Math.max(c[2],0.05),ch/2+C.PY-F1*c[1]/Math.max(c[2],0.05),c[2]];};
     let mx=1e9,my=1e9;P.forEach(f=>f.p.forEach(p=>{mx=Math.min(mx,p[0]);my=Math.min(my,p[1]);}));const zs=BLD.levels.filter(l=>l.id!=='rf'&&l.walls.length).map(l=>[l.z||0,l.name+' padló']);zs.push([tz,'terep']);const M=roofModel(BLD.levels.find(l=>l.id==='rf')||{});if(M&&st.roof)zs.push([roofBase()+M.hmax-(+((BLD.levels.find(l=>l.id==='rf')||{}).roof||{}).over||0)*M.tn,'gerinc']);
-    x.font='bold 12px Arial';let last=-1e9;zs.sort((a,b)=>b[0]-a[0]).forEach(([z,n])=>{const A=pr([mx-0.4,my-0.4,z]),B=pr([mx-2.2,my-2.2,z]);if(A[2]<0.05||B[2]<0.05)return;B[1]=Math.max(B[1],last+15);last=B[1];x.strokeStyle='#111';x.lineWidth=1;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();const t=(Math.abs(z)<1e-6?'±':z>0?'+':'−')+fmt(Math.abs(z),2)+'  '+n;x.lineWidth=3;x.strokeStyle='#fff';x.strokeText(t,B[0]-4-x.measureText(t).width,B[1]+4);x.fillStyle='#111';x.fillText(t,B[0]-4-x.measureText(t).width,B[1]+4);});try{v3RoofDims(x,pr,1);}catch(e){console.error(e);}};
+    x.font='bold 12px Arial';let last=-1e9;zs.sort((a,b)=>b[0]-a[0]).forEach(([z,n])=>{const A=pr([mx-0.4,my-0.4,z]),B=pr([mx-2.2,my-2.2,z]);if(A[2]<0.05||B[2]<0.05)return;B[1]=Math.max(B[1],last+15);last=B[1];x.strokeStyle='#111';x.lineWidth=1;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();const t=(Math.abs(z)<1e-6?'±':z>0?'+':'−')+fmt(Math.abs(z),2)+'  '+n;x.lineWidth=3;x.strokeStyle='#fff';/* 23:23: a felirat nem lóghat ki a nézet bal szélén */const tw=x.measureText(t).width,tx=Math.max(6,B[0]-4-tw);x.strokeText(t,tx,B[1]+4);x.fillStyle='#111';x.fillText(t,tx,B[1]+4);});try{v3RoofDims(x,pr,1);}catch(e){console.error(e);}};
   const draw=()=>{if(GLR){drawGL();return;}const kq=st._lo?0.5:1,cw=host.body.clientWidth,ch=host.body.clientHeight,W=cv.width=Math.max(1,Math.round(cw*kq)),H=cv.height=Math.max(1,Math.round(ch*kq)),x=cv.getContext('2d');cv.style.width=cw+'px';cv.style.height=ch+'px';cv.style.display='block';if(W<2||H<2)return;x.fillStyle='#eef3f8';x.fillRect(0,0,W,H);
     let cam,f;const WK=st.walk;if(WK){cam=WK.pos.slice();f=[Math.cos(WK.pitch)*Math.cos(WK.yaw),Math.cos(WK.pitch)*Math.sin(WK.yaw),Math.sin(WK.pitch)];}else{const d=R*2.6/st.zoom,cp=Math.cos(st.pitch);cam=[ctr[0]+d*cp*Math.cos(st.yaw),ctr[1]+d*cp*Math.sin(st.yaw),ctr[2]+d*Math.sin(st.pitch)];f=[ctr[0]-cam[0],ctr[1]-cam[1],ctr[2]-cam[2]];const fl=Math.hypot(...f);f.forEach((v,i)=>f[i]=v/fl);}const PX=WK?0:st.pan[0],PY=WK?0:st.pan[1];
     let r=[f[1],-f[0],0];const rl=Math.hypot(...r)||1;r=r.map(v=>v/rl);const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],F=Math.min(W,H)*(WK?0.7:1.1),L=[0.35,-0.55,0.76];
@@ -8425,7 +8425,7 @@ function view3D(){BT.viewOpen=view3D;const host=viewHost('3D nézet');const cv=d
     x.putImageData(img,0,0);
     // szintkóták
     if(P.length&&!WK){let mx=1e9,my=1e9;P.forEach(f=>f.p.forEach(p=>{mx=Math.min(mx,p[0]);my=Math.min(my,p[1]);}));const zs=BLD.levels.filter(l=>l.id!=='rf'&&l.walls.length).map(l=>[l.z||0,l.name+' padló']);zs.push([tz,'terep']);const M=roofModel(BLD.levels.find(l=>l.id==='rf')||{});if(M&&st.roof)zs.push([roofBase()+M.hmax-(+((BLD.levels.find(l=>l.id==='rf')||{}).roof||{}).over||0)*M.tn,'gerinc']);
-      x.font='bold 12px Arial';let last=-1e9;zs.sort((a,b)=>b[0]-a[0]).forEach(([z,n])=>{const A=pr([mx-0.4,my-0.4,z]),B=pr([mx-2.2,my-2.2,z]);if(A[2]<0.05||B[2]<0.05)return;B[1]=Math.max(B[1],last+15);last=B[1];x.strokeStyle='#111';x.lineWidth=1;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();const t=(Math.abs(z)<1e-6?'±':z>0?'+':'−')+fmt(Math.abs(z),2)+'  '+n;x.lineWidth=3;x.strokeStyle='#fff';x.strokeText(t,B[0]-4-x.measureText(t).width,B[1]+4);x.fillStyle='#111';x.fillText(t,B[0]-4-x.measureText(t).width,B[1]+4);});try{v3RoofDims(x,pr,cv.width/Math.max(1,host.body.clientWidth));}catch(e){console.error(e);}}};
+      x.font='bold 12px Arial';let last=-1e9;zs.sort((a,b)=>b[0]-a[0]).forEach(([z,n])=>{const A=pr([mx-0.4,my-0.4,z]),B=pr([mx-2.2,my-2.2,z]);if(A[2]<0.05||B[2]<0.05)return;B[1]=Math.max(B[1],last+15);last=B[1];x.strokeStyle='#111';x.lineWidth=1;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();const t=(Math.abs(z)<1e-6?'±':z>0?'+':'−')+fmt(Math.abs(z),2)+'  '+n;x.lineWidth=3;x.strokeStyle='#fff';/* 23:23: a felirat nem lóghat ki a nézet bal szélén */const tw=x.measureText(t).width,tx=Math.max(6,B[0]-4-tw);x.strokeText(t,tx,B[1]+4);x.fillStyle='#111';x.fillText(t,tx,B[1]+4);});try{v3RoofDims(x,pr,cv.width/Math.max(1,host.body.clientWidth));}catch(e){console.error(e);}}};
   rebuild();draw();let drag=null;cv.oncontextmenu=e=>e.preventDefault();cv.onmousedown=e=>{if(e.button===1)e.preventDefault();};cv.onauxclick=e=>e.preventDefault();
   cv.onpointerdown=e=>{if(e.button===1)e.preventDefault();if(st.walk&&e.button===0&&document.pointerLockElement!==cv&&cv.requestPointerLock){try{cv.requestPointerLock();}catch(x){}}drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,b:e.button,sh:e.shiftKey,mv:0};cv.setPointerCapture(e.pointerId);};
   cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.mv+=Math.abs(dx)+Math.abs(dy);
@@ -10200,9 +10200,51 @@ body.bfs #bTrk.mobtrk input{min-height:34px;font-size:16px;min-width:0;flex:1 1 
 function mobStepSync(){try{let b=$('mobStep');const on=typeof MOB!=='undefined'&&MOB.on,m=$('bMsg'),txt=m?m.textContent.trim():'';const act=!!(BT.xop||BT.draw||BT.opPend||(BT.tool&&!['sel','pan'].includes(BT.tool)));
   if(!on||!txt||!act||(m&&m.dataset.kind==='err')){if(b)b.style.display='none';return;}
   if(!b){b=document.createElement('div');b.id='mobStep';b.style.cssText='position:fixed;left:6px;right:64px;z-index:96;background:#eff6ffee;color:#1e3a8a;border:1px solid #93c5fd;border-radius:8px;padding:5px 8px;font:12.5px/1.3 system-ui,sans-serif;box-shadow:0 3px 10px #0002;pointer-events:none';document.body.appendChild(b);}
-  b.textContent=txt.replace(/[Kk]attints/g,m=>m[0]==='K'?'Koppints':'koppints').replace(/\bEnter\b/g,'Kész').replace(/\(kattints\)/g,'(koppints)');const t=$('bTrk'),tv=t&&t.classList.contains('mobtrk')&&!t.classList.contains('hidden'),wb=$('mobWBar'),wv=wb&&wb.style.display!=='none';let top=92;[tv?t:null,wv?wb:null,$('mobVhBar')&&$('mobVhBar').style.display!=='none'?$('mobVhBar'):null].forEach(e=>{if(e){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,Math.round(r.bottom+4));}});b.style.top=top+'px';b.style.bottom='auto';b.style.display='block';}catch(x){}}
+  b.textContent=mobTxt(txt);const t=$('bTrk'),tv=t&&t.classList.contains('mobtrk')&&!t.classList.contains('hidden'),wb=$('mobWBar'),wv=wb&&wb.style.display!=='none';let top=92;[tv?t:null,wv?wb:null,$('mobVhBar')&&$('mobVhBar').style.display!=='none'?$('mobVhBar'):null].forEach(e=>{if(e){const r=e.getBoundingClientRect();if(r.height)top=Math.max(top,Math.round(r.bottom+4));}});b.style.top=top+'px';b.style.bottom='auto';b.style.display='block';}catch(x){}}
 {const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);try{mobStepSync();}catch(x){}return r;};}
 setTimeout(function obs(){const m=$('bMsg');if(!m){setTimeout(obs,500);return;}new MutationObserver(()=>mobStepSync()).observe(m,{childList:true,characterData:true,subtree:true});},0);
+/* ===== 23:23 használhatóság: mobilon az illesztés („Teljes”, létrehozás után) a TÉNYLEGESEN látható területre illeszt =====
+   (a felső sávok, a jobb oldali gombsor, az alsó eszközsor és panel kivételével) – korábban az alaprajz kicsi volt, lent ült, a gombsor belelógott */
+function mobFitRect(){const sv=$('bSvg'),R=sv.getBoundingClientRect();let l=R.left+4,r=R.right-4,t=R.top+4,b=R.bottom-4;
+  const A=$('mobAct');if(A&&getComputedStyle(A).display!=='none'){const a=A.getBoundingClientRect();if(a.width)r=Math.min(r,a.left-6);}
+  ['bTop','mobWBar','mobVhBar','mobStep'].forEach(id=>{const e=$(id);if(e&&getComputedStyle(e).display!=='none'){const q=e.getBoundingClientRect();if(q.height&&q.top<R.top+R.height/2)t=Math.max(t,q.bottom+4);}});
+  document.querySelectorAll('body.bfs .bstat, body.bfs #bHint').forEach(e=>{});
+  ['mobBar','bPropPal'].forEach(id=>{const e=$(id);if(e&&getComputedStyle(e).display!=='none'){const q=e.getBoundingClientRect();if(q.height&&q.top>R.top+R.height/2)b=Math.min(b,q.top-4);}});
+  /* felső fejléc-sorok (fóliák, lépték, státusz) */const hd=[...document.querySelectorAll('body.bfs .bmid > div')].filter(e=>e!==sv.parentElement&&e.getBoundingClientRect().bottom<R.top+R.height/3);hd.forEach(e=>{t=Math.max(t,e.getBoundingClientRect().bottom+4);});
+  return {l:l-R.left,r:r-R.left,t:t-R.top,b:b-R.top,W:R.width,H:R.height};}
+function mobFitAdj(){try{if(typeof MOB==='undefined'||!MOB.on||!BLD)return;
+  for(let it=0;it<2;it++){const sv=$('bSvg'),R=sv.getBoundingClientRect();let a=1e9,b=1e9,c=-1e9,d=-1e9;
+    sv.querySelectorAll('[data-id],[data-xd],[data-xdlk]').forEach(e=>{if(e.closest('#clG'))return;if(e.dataset.id&&!byId(e.dataset.id))return;const q=e.getBoundingClientRect();if(!q.width&&!q.height)return;if(q.width>R.width*3||q.height>R.height*3)return;a=Math.min(a,q.left);b=Math.min(b,q.top);c=Math.max(c,q.right);d=Math.max(d,q.bottom);});
+    if(a>c||b>d)break;const F=mobFitRect(),fl=R.left+F.l+8,fr=R.left+F.r-8,ft=R.top+F.t+8,fb=R.top+F.b-8,s0=Math.min((fr-fl)/Math.max(c-a,1),(fb-ft)/Math.max(d-b,1));
+    /* a tartalom középpontja (modell) → a szabad terület közepére, s0-szoros nagyítással */
+    const k0=BV.k,H=sv.clientHeight,mx=BV.x+((a+c)/2-R.left)/k0,my=BV.y+(H-((b+d)/2-R.top))/k0,k=Math.max(5,k0*s0);BV.k=k;BV.x=mx-((fl+fr)/2-R.left)/k;BV.y=my-(H-((ft+fb)/2-R.top))/k;bldDraw();}
+  }catch(x){console.warn(x);}}
+{const f0=bldFit;bldFit=function(){const r=f0.apply(this,arguments);mobFitAdj();return r;};}
+{const f0=mobFit;mobFit=function(){const r=f0.apply(this,arguments);if(r)mobFitAdj();return r;};}
+
+/* a lépésenkénti utasítás mobilos megfogalmazása: koppintás, felső mezők, Kész gomb – billentyűs tippek nélkül */
+function mobTxt(t){return String(t).replace(/[Kk]attints/g,m=>m[0]==='K'?'Koppints':'koppints').replace(/\(kattints\)/g,'(koppints)')
+  .replace(/begépelhető: Tab → mezők, x \/ y → koordináta, Enter → rögzít/g,'a hossz / szög / x / y a felső mezőkbe írható, Kész → rögzít')
+  .replace(/\(begépelhető: Tab → mezők, x \/ y → koordináta, Enter → rögzít\)/g,'(felső mezők, Kész)')
+  .replace(/\(Tab, x \/ y(, a: szög – tg0,5 is)?\)/g,'(felső mezők)').replace(/\(Tab\)/g,'(felső mezők)')
+  .replace(/ ?Shift: [^.]*\./g,'').replace(/Esc \/ jobb klikk: befejezés\./g,'Kész: befejezés.').replace(/ ?Esc: (mégse|kilépés)\./g,'').replace(/\bEnter\b/g,'Kész').replace(/\s+/g,' ').trim();}
+/* ===== 23:23 használhatóság: a helyiségnév / terület felirata nem takarható ki =====
+   Ha a felhasználó nem helyezte át kézzel, kirajzolás után a felirat kitér a szerkeszthető méretek, lakatok, belmagasság-feliratok, teherirány-jelek
+   és nyílásfeliratok elől: a helyiségen belül a legközelebbi szabad helyre kerül (a rajz és az adat nem változik). */
+function roomLblDeclutter(){try{const sv=$('bSvg');if(!sv||!BLD)return;const L=bldLvl(),own=(L.lbl)||{};
+  const obs=[...sv.querySelectorAll('rect[data-idim],text[data-idim],[data-idlk],rect[data-bm],text[data-bm],text[data-sdir],line[data-sdir],circle[data-sdir],text[data-xd],rect[data-xd],[data-meas],g[data-lbl^="s:"] text,g[data-lbl^="sl:"] text')].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0&&q.height>0);
+  sv.querySelectorAll('[data-id]').forEach(e=>{const q=byId(e.dataset.id);if(q&&['stairs','chims','cols','insp'].includes(q.k)){const r=e.getBoundingClientRect();if(r.width>0&&r.width<sv.clientWidth)obs.push(r);}});
+  const hit=(a)=>obs.some(o=>!(a.right<o.left||a.left>o.right||a.bottom<o.top||a.top>o.bottom));
+  sv.querySelectorAll('g[data-lbl^="r:"],g[data-lbl^="bm:"],g[data-lbl^="s:"]').forEach(g=>{const key=g.dataset.lbl;if(own[key]){const q=g.getBoundingClientRect();if(q.width)obs.push(q);return;}const tr0=g.getAttribute('data-t0')!=null?g.getAttribute('data-t0'):(g.getAttribute('transform')||'');g.setAttribute('data-t0',tr0);g.setAttribute('transform',tr0);
+    const b0=g.getBoundingClientRect();if(!b0.width)return;const done=()=>{const q=g.getBoundingClientRect();if(q.width)obs.push(q);};if(!hit(b0)){done();return;}const rid=key.startsWith('r:')?key.slice(2):null;
+    const C=[];for(let dx=-120;dx<=120;dx+=15)for(let dy=-90;dy<=90;dy+=15)if(dx||dy)C.push([dx,dy]);C.sort((p,q)=>Math.hypot(p[0],p[1]*1.3)-Math.hypot(q[0],q[1]*1.3));
+    const sid=key.startsWith('bm:')?key.slice(3):key.startsWith('s:')?key.slice(2):null,rp=rid?sv.querySelector(`polygon[data-rmfill="${rid}"]`):sid?sv.querySelector(`polygon[data-id="${sid}"]`):null,rb=rp?rp.getBoundingClientRect():null,inRoom=b=>!rb||(b.left>=rb.left+2&&b.right<=rb.right-2&&b.top>=rb.top+2&&b.bottom<=rb.bottom-2);
+    const ov=b=>obs.reduce((a,o)=>a+Math.max(0,Math.min(b.right,o.right)-Math.max(b.left,o.left))*Math.max(0,Math.min(b.bottom,o.bottom)-Math.max(b.top,o.top)),0);let best=[0,0,ov(b0)];
+    for(const [dx,dy] of C){g.setAttribute('transform',(tr0+` translate(${dx} ${dy})`).trim());const b=g.getBoundingClientRect();if(!inRoom(b))continue;if(!hit(b)){done();return;}const v=ov(b);if(v<best[2]-1)best=[dx,dy,v];}
+    /* nincs teljesen szabad hely (keskeny helyiség): a legkisebb átfedésű hely, kicsinyítve */
+    const c=b0,cx=(c.left+c.right)/2,cy=(c.top+c.bottom)/2;g.setAttribute('transform',(tr0+` translate(${best[0]} ${best[1]})`).trim());const R=sv.getScreenCTM?sv.getScreenCTM():null;
+    if(best[2]>0){const bb=g.getBBox();const ox=bb.x+bb.width/2,oy=bb.y+bb.height/2;g.setAttribute('transform',(tr0+` translate(${best[0]} ${best[1]}) translate(${ox} ${oy}) scale(0.82) translate(${-ox} ${-oy})`).trim());}done();});}catch(x){}}
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);roomLblDeclutter();return r;};}
 </script>
 </body>
 </html>
