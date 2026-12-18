@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1231';window.APP_BUILD='2026-12-18 04:19';
+window.APP_VER='v1236';window.APP_BUILD='2026-12-18 06:35';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -9811,6 +9811,24 @@ function idimReachedApp(L,d,v){const D=idimList(L),cl=(p,q)=>Math.hypot(p[0]-q[0
 /* 02:45: tartalék falfelismerés a méret végéhez: a legközelebbi párhuzamos falsík (≤35 cm), amelynek hossza lefedi a pontot */
 function idimWallNear(L,p,u){let best=null;L.walls.forEach(W=>{const B=wBody(W);if(Math.abs(B.u[0]*u[0]+B.u[1]*u[1])>0.05)return;const r=projOn(W,p);const out=Math.max(0,-r.s,r.s-wLen(W));if(out>0.3)return;const c=[W.x1+B.n[0]*B.c,W.y1+B.n[1]*B.c],dn=Math.abs((p[0]-c[0])*B.n[0]+(p[1]-c[1])*B.n[1]),e=Math.abs(dn-B.h);if(e<0.35&&(!best||e<best.e))best={W,e};});return best&&best.W;}
 {const f0=idimInline;idimInline=function(i){try{const d=(BT.idims||[])[i];if(d&&d.kind!=='tip'&&d.kind!=='gap'&&(!d.lo||!d.hi)&&d.a&&d.b&&d.u){const L=bldLvl();const A=d.lo||idimWallAt(L,d.a,d.u)||idimWallNear(L,d.a,d.u),B=d.hi||idimWallAt(L,d.b,d.u)||idimWallNear(L,d.b,d.u);if(A&&B&&A!==B){d.lo=A;d.hi=B;}}}catch(x){}return f0.apply(this,arguments);};}
+/* 06:30: nyílás-távolság átírása – ha a nyílás a falszakasz végébe ütközne, de a szomszédos szakasz ugyanannak a (töretlen) falnak a folytatása
+   és a közös pontban nem csatlakozik más fal, a felesleges közbenső pont megszűnik (a két szakasz egy lesz), és a nyílás a kért helyre kerül.
+   Ha így sem fér el: a rajz nem változik, érthető üzenet (korábban csendben a szakasz végénél megállt). */
+function wMergeAt(L,W,end){const p=end===2?[W.x2,W.y2]:[W.x1,W.y1],near=q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1e-4;const others=L.walls.filter(X=>X!==W&&(near([X.x1,X.y1])||near([X.x2,X.y2])||(()=>{const r=projOn(X,p);return r.d<(+X.t||0)/200+0.01&&r.s>1e-3&&r.s<wLen(X)-1e-3;})()));
+  if(others.length!==1)return null;const N=others[0];const u=wU(W),v=wU(N);if(Math.abs(u[0]*v[1]-u[1]*v[0])>1e-4||(lnD(W,[N.x1,N.y1])>1e-4||lnD(W,[N.x2,N.y2])>1e-4))return null;if(!wSameProps(W,N)||N.lock===true||W.lock===true||N.arcG||W.arcG)return null;
+  const sN=near([N.x1,N.y1])?1:2,far=sN===1?[N.x2,N.y2]:[N.x1,N.y1];const mv=L.ops.filter(o=>o.wid===W.id||o.wid===N.id).map(o=>{const H=o.wid===W.id?W:N;return {o,a:wAt(H,o.d),b:wAt(H,o.d+o.wd)};});
+  if(end===2){W.x2=far[0];W.y2=far[1];W.brkE=sN===1?!!N.brkE:!!N.brkS;}else{W.x1=far[0];W.y1=far[1];W.brkS=sN===1?!!N.brkE:!!N.brkS;}
+  mv.forEach(({o,a,b})=>{const sa=projOn(W,a).s,sb=projOn(W,b).s;o.wid=W.id;o.d=+Math.min(sa,sb).toFixed(4);});
+  L.walls=L.walls.filter(X=>X!==N);return W;}
+{const f0=odimEdit;odimEdit=function(i,e){const r=f0.apply(this,arguments);try{const d=(BT.odims||[])[i],inp=$('bIdimIn');if(!d||!inp||d.side==='w')return r;const h0=inp.onkeydown;
+  inp.onkeydown=ev=>{if(ev.key!=='Enter')return h0(ev);const v=uParse(inp.value),L=bldLvl(),o=d.o,W=d.W,l=wLen(W);if(!(v>=0))return h0(ev);const nd=d.side==='l'?d.bound+v:d.bound-v-o.wd;
+    if(nd>=-1e-6&&nd+o.wd<=l+1e-6)return h0(ev);/* a szakaszon túl */ev.stopPropagation();$('bIdimEd').style.display='none';const s0=hSnap(),bh=BH.length;bPush();
+    const M=wMergeAt(L,W,nd<0?1:2);if(M){const l2=wLen(M);let nd2=nd;if(nd<0){/* elöl bővült: a koordináták a nyílásé már eltolva */nd2=nd+(l2-l);}if(nd2>=-1e-6&&nd2+o.wd<=l2+1e-6&&!L.ops.some(q=>q!==o&&q.wid===M.id&&Math.min(nd2+o.wd,q.d+q.wd)-Math.max(nd2,q.d)>1e-6)){o.wid=M.id;o.d=+nd2.toFixed(4);bldAll();stMsg(`A nyílás áthelyezve (${uFmt(v)} ${uDef()}); a felesleges közbenső pont megszűnt.`,'ok');return;}}
+    hApplyQuiet(s0);BH.length=bh;BT.lkSkip=true;bldAll();BT.msgKeep=Date.now()+5000;stMsg(`A nyílás nem helyezhető ${uFmt(v)} ${uDef()}-re: túlnyúlna a falszakasz végén (sarok, csatlakozó fal vagy eltérő falszakasz). A rajz nem változott.`,'err');};}catch(x){}return r;};}
+/* 06:30: külső méretláncban a nyílás-tengely (középpont) pontjai is állíthatók: a nyílás tolódik, a szélessége marad */
+{const f0=xdimApply;xdimApply=function(ax,a,b,v,other){try{const cur=b-a,dl=v-cur;if(v>0.05&&Math.abs(dl)>1e-6){const L=bldLvl(),E=xdOpEdges(L,ax),isF=x=>(xdFaces(L,ax,x)||[]).length>0||E.some(e=>Math.abs(e.lo-x)<1e-3||Math.abs(e.hi-x)<1e-3);
+  const tryC=(x,sh)=>{if(isF(x))return false;const C=E.filter(e=>Math.abs(e.c-x)<1e-3);for(const e of C){const L2=bldLvl(),o=L2.ops.find(q=>q.id===e.o.id),W=o&&L2.walls.find(w=>w.id===o.wid);if(!o||!W)continue;const l=wLen(W),sg=Math.sign(e.u[ax])||1,nd=o.d+sh*sg;if(nd<-1e-6||nd+o.wd>l+1e-6)continue;if(L2.ops.some(q=>q!==o&&q.wid===o.wid&&Math.min(nd+o.wd,q.d+q.wd)-Math.max(nd,q.d)>1e-6))continue;const s0=hSnap(),bh=BH.length;bPush();o.d=+nd.toFixed(4);bldAll();if(xdHas(ax,a,v,b)){stMsg(`Nyílás tengelye áthelyezve – méret: ${uFmt(v)} ${uDef()}.`,'ok');return true;}hApplyQuiet(s0);BH.length=bh;BT.lkSkip=true;bldAll();}return false;};
+  if(tryC(b,dl)||tryC(a,-dl))return;}}catch(x){console.error(x);}return f0.apply(this,arguments);};}
 </script>
 </body>
 </html>
