@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1346';window.APP_BUILD='2026-12-19 00:05';
+window.APP_VER='v1348';window.APP_BUILD='2026-12-19 00:26';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10245,6 +10245,16 @@ function roomLblDeclutter(){try{const sv=$('bSvg');if(!sv||!BLD)return;const L=b
     const c=b0,cx=(c.left+c.right)/2,cy=(c.top+c.bottom)/2;g.setAttribute('transform',(tr0+` translate(${best[0]} ${best[1]})`).trim());const R=sv.getScreenCTM?sv.getScreenCTM():null;
     if(best[2]>0){const bb=g.getBBox();const ox=bb.x+bb.width/2,oy=bb.y+bb.height/2;g.setAttribute('transform',(tr0+` translate(${best[0]} ${best[1]}) translate(${ox} ${oy}) scale(0.82) translate(${-ox} ${-oy})`).trim());}done();});}catch(x){}}
 {const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);roomLblDeclutter();return r;};}
+/* 23:23 használhatóság: a Fóliák panel lefelé nyílik, ha a gomb fölött nincs elég hely (mobilon a gomb a képernyő tetején van – a panel kilógott) */
+{const f0=layPickOpen;layPickOpen=function(on){const r=f0.apply(this,arguments);try{const P=$('bLayPop'),b=$('bLayPick');if(on&&P&&b){const q=b.getBoundingClientRect();if(q.top<260){P.style.bottom='auto';P.style.top=Math.round(q.bottom+4)+'px';P.style.maxHeight=Math.max(160,innerHeight-q.bottom-16)+'px';}P.style.maxWidth=(innerWidth-8)+'px';}}catch(x){}return r;};}
+/* mobil: a nyílás-típus menü bezárul, ha mellé koppintanak (korábban nyitva maradt, a koppintás pedig kijelölte a falat) */
+document.addEventListener('pointerdown',e=>{try{const m=$('mobOpMenu');if(!m||m.contains(e.target)||(e.target.closest&&e.target.closest('#mobBar')))return;m.remove();if(e.target.closest&&e.target.closest('#bSvg')){e.preventDefault();e.stopImmediatePropagation();BT._swallowTap=Date.now();}}catch(x){}},true);
+['pointerup','click'].forEach(t=>document.addEventListener(t,e=>{if(BT._swallowTap&&Date.now()-BT._swallowTap<600&&e.target.closest&&e.target.closest('#bSvg')){e.preventDefault();e.stopImmediatePropagation();if(t==='click')BT._swallowTap=0;}},true));
+/* 23:23 használhatóság: érintéssel (és tollal) a lerakó eszközök a koppintás helyén dolgoznak – a nyílás helye (és minden egérmozgás-alapú előnézet)
+   a koppintás előtt kiszámolódik; korábban koppintásra nem jött létre nyílás (az előnézet csak egérmozgáskor készült) */
+setTimeout(function hook(){const sv=$('bSvg');if(!sv){setTimeout(hook,400);return;}if(sv._tapPrev)return;sv._tapPrev=1;
+  sv.addEventListener('pointerdown',e=>{try{if(e.pointerType==='mouse'||e.button!==0||e.__syn)return;const ev=new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY,bubbles:true,pointerId:e.pointerId,pointerType:e.pointerType});ev.__syn=1;sv.dispatchEvent(ev);}catch(x){}},true);},300);
+{const f0=bldInit;bldInit=function(){const r=f0.apply(this,arguments);try{const sv=$('bSvg');if(sv&&!sv._tapPrev){sv._tapPrev=1;sv.addEventListener('pointerdown',e=>{try{if(e.pointerType==='mouse'||e.button!==0)return;const ev=new PointerEvent('pointermove',{clientX:e.clientX,clientY:e.clientY,bubbles:true,pointerId:e.pointerId,pointerType:e.pointerType});sv.dispatchEvent(ev);}catch(x){}},true);}}catch(x){}return r;};}
 </script>
 </body>
 </html>
