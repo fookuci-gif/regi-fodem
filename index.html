@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1f4e78">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1357';window.APP_BUILD='2026-12-19 19:45';
+window.APP_VER='v1368';window.APP_BUILD='2026-12-19 21:50';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -4432,7 +4432,7 @@ function petShow(e,id,kind,extra){const m=$('bPet'),r=$('bSvg').getBoundingClien
   m.onclick=ev=>{const b=ev.target.closest('[data-pa]');if(!b||b.disabled)return;const a=b.dataset.pa,P=BT.pet;m.classList.add('hidden');
     if(a==='split'){BT.ctxP=P.p;ctxDo('split');return;}if(a==='node'){const f=byId(P.id),W=f&&f.o,oth=W?(Math.hypot(W.x1-P.p[0],W.y1-P.p[1])<1e-6?[W.x2,W.y2]:[W.x1,W.y1]):null;xopStart('node',{p0:P.p,base:oth});BT.hover=P.p;trkShow();trkFocus('r');return;}
     /* 17:47: nyílásnál is a rendes húzott másolat (cél: koppintás / kattintás a fogadó falra) – korábban a nyílás-lerakó eszköz indult (ajtónál a Kész megszakította, a visszavonás nem működött) */
-    if(a==='offs'||a==='segoffs'){const f=byId(P.id);if(!f)return;const u=wU(f.o);xopStart('offs',{p0:P.p,n:[-u[1],u[0]],wid:f.o.id,seg:a==='segoffs'});if(a==='segoffs'){BT.msgKeep=Date.now()+4000;$('bMsg').style.color='#1d4ed8';$('bMsg').textContent='Szakasz eltolása: kattints az új helyre (vagy írd be a távolságot) – csak a két csomópont közti szakasz mozdul, a végein törés keletkezik.';}return;}
+    if(a==='offs'||a==='segoffs'){const f=byId(P.id);if(!f)return;const u=wU(f.o);xopStart('offs',{p0:P.p,n:[-u[1],u[0]],wid:f.o.id,seg:a==='segoffs'});if(a==='segoffs'){BT.msgKeep=Date.now()+4000;$('bMsg').style.color='#1d4ed8';$('bMsg').textContent=stepHint()||'Szakasz eltolása';}return;}
     xopStart(a);if(BT.xop&&(a==='move'||a==='copy')){BT.xop.pts=[P.p];}if(BT.xop)trkShow();};}
 /* ---- felismerés ---- */
 function loadBgImage(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.src=src;});}
@@ -8956,7 +8956,9 @@ function mobTouch(sv){const W=(x,y)=>{const r=sv.getBoundingClientRect();return 
     if(MOB.swallow.has(e.pointerId)){e.stopImmediatePropagation();return;}
     const L=MOB.lp;if(L&&Math.hypot(e.clientX-L.x,e.clientY-L.y)>9)lpClear();
     const P=MOB.pend;if(P&&P.id===e.pointerId&&!P.sent){if(P.aim||(Math.hypot(e.clientX-P.x,e.clientY-P.y)>9&&mobAimTool())){/* rajzoló eszköz: az ujj célzásként mozog (élő előnézet, illesztés), felengedéskor kerül le a pont */P.aim=true;clearTimeout(P.tm);lpClear();e.stopImmediatePropagation();const m=clone(e,'pointermove');Object.defineProperty(m,'buttons',{value:0});fire(mobHit(e.clientX,e.clientY,sv),m);return;}
-      if(Math.hypot(e.clientX-P.x,e.clientY-P.y)>9)flush();else{e.stopImmediatePropagation();return;}}},true);
+      if(Math.hypot(e.clientX-P.x,e.clientY-P.y)>9){flush();P.free=true;}else{e.stopImmediatePropagation();return;}}
+    /* 20:14: a 90 ms-os késleltetés után továbbadott lenyomásnál is: a kiinduló ponttól 10 px-en belüli remegés (ujj / ceruzahegy) nem indít húzást */
+    if(P&&P.id===e.pointerId&&P.sent&&!P.free&&!P.aim){if(Math.hypot(e.clientX-P.x,e.clientY-P.y)<=10){e.stopImmediatePropagation();return;}P.free=true;}},true);
   const up=e=>{if(e._mob||!mobTL(e)||!MOB.ptr.has(e.pointerId))return;MOB.ptr.delete(e.pointerId);lpClear();
     if(MOB.swallow.has(e.pointerId)){MOB.swallow.delete(e.pointerId);e.stopImmediatePropagation();e.preventDefault();if(!MOB.ptr.size){MOB.pinch=null;MOB.swallow.clear();try{bldAll();}catch(x){}}else if(MOB.pinch&&!MOB.pinch.one){/* egy ujj maradt: a nagyítás véget ér, a maradék ujj nem indít műveletet */MOB.pinch=null;}return;}
     const P=MOB.pend;if(P&&P.id===e.pointerId){MOB.pend=null;if(!P.sent){if(P.aim){e.stopImmediatePropagation();e.preventDefault();P.sent=true;const tg3=mobHit(e.clientX,e.clientY,sv);fire(tg3,clone(e,'pointerdown'));fire(tg3,clone(e,'pointerup'));return;}/* rövid koppintás: lenyomás + felengedés azonnal */e.stopImmediatePropagation();e.preventDefault();P.sent=true;clearTimeout(P.tm);fire(P.tg,P.down);const tg2=mobHit(e.clientX,e.clientY,sv);fire(tg2,clone(e,'pointerup'));}}};
@@ -10312,6 +10314,50 @@ function mobPalHoist(){try{['bPet','bNodePal'].forEach(id=>{const m=$(id);if(!m)
 {const f0=petShow;petShow=function(){const r=f0.apply(this,arguments);mobPalHoist();return r;};}
 {const f0=npalOpen;npalOpen=function(){const r=f0.apply(this,arguments);mobPalHoist();return r;};}
 {const f0=mobFs;mobFs=function(){const r=f0.apply(this,arguments);mobPalHoist();return r;};}
+/* ===== 20:14 tablet: párhuzamos / szakasz-eltolás érintéssel és ceruzával
+   – a Tracker egyetlen „eltolás” mezőt mutat (± előjellel: + a rajzon nyíllal jelölt oldal, − a másik), a többi mező rejtve;
+   – a rajzon nyíl + „+” jel mutatja a pozitív irányt, szakasz-eltolásnál csak az elmozduló szakasz van kiemelve;
+   – az állapotsor / lépéssor „Szakasz eltolása” szöveget ír; kész után visszaigazoló üzenet ===== */
+(function(){const st=document.createElement('style');st.textContent='#bTrk.toffs label:not(:first-child){display:none!important}#bTrk.toffs label:first-child{font-weight:700}#bTrk.toffs label:first-child input{width:110px}';document.head.appendChild(st);})();
+function offsTrkSync(){try{const t=$('bTrk');if(!t)return;const on=!!(BT.xop&&BT.xop.k==='offs');t.classList.toggle('toffs',on);const lb=t.querySelector('label'),tn=lb&&[...lb.childNodes].find(n=>n.nodeType===3);
+  if(tn){const v=on?`eltolás ± [${uDef()}]`:'r';if(tn.nodeValue!==v)tn.nodeValue=v;}const i=t.querySelector('[data-t=r]');if(i){i.placeholder=on?'pl. 50 vagy −50':'';i.inputMode=on?'decimal':'';i.title=on?'Pozitív: a nyíllal jelölt (+) oldalra; negatív (−): a másik oldalra':'';}}catch(x){}}
+{const f0=trkShow;trkShow=function(){const r=f0.apply(this,arguments);offsTrkSync();return r;};}
+/* beírt előjel: + = a jelölt normális iránya, − = ellenkező (az egér / ceruza helyzetétől függetlenül) */
+{const f0=trkApply;trkApply=function(){try{const X=BT.xop,t=$('bTrk');if(X&&X.k==='offs'&&t){const ed=new Set((t.dataset.ed||'').split(',').filter(Boolean)),v=t.querySelector('[data-t=r]').value.replace('−','-');
+  if(ed.has('r')&&/^\s*[+-]/.test(v)){const r=uParse(v.replace(/^\s*\+/,''));if(isNaN(r))return trkErr();const b=basePt();if(!b)return;const p=[+(b[0]+X.n[0]*r).toFixed(4),+(b[1]+X.n[1]*r).toFixed(4)];t.dataset.ed='';document.activeElement&&document.activeElement.blur();BT.hover=p;toolClick(p);trkShow();return;}
+  if(ed.has('r')){t.querySelector('[data-t=r]').value=v;}}}catch(x){}return f0.apply(this,arguments);};}
+function offsOverlay(){try{const sv=$('bSvg');if(!sv)return;let g=sv.querySelector('#offsOv');const X=BT.xop;if(!X||X.k!=='offs'||!X.pts||!X.pts[0]){if(g)g.remove();return;}
+  if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='offsOv';g.setAttribute('pointer-events','none');}sv.appendChild(g);
+  const L=bldLvl(),W=L.walls.find(w=>w.id===X.wid);let h='';
+  if(W&&X.seg){const P=rectPts(W,0,wLen(W),(+W.t||0)/200).map(p=>bdS(...p).join(',')).join(' ');h+=`<polygon points="${P}" fill="#f97316" fill-opacity=".45" stroke="#c2410c" stroke-width="2.5"/>`;}
+  const b=X.pts[0],a=bdS(...b),e=bdS(b[0]+X.n[0],b[1]+X.n[1]);let dx=e[0]-a[0],dy=e[1]-a[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const L1=46,tip=[a[0]+dx*L1,a[1]+dy*L1],px=-dy,py=dx;
+  h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="#c2410c" stroke-width="3"/><polygon points="${tip[0]+dx*10},${tip[1]+dy*10} ${tip[0]+px*7},${tip[1]+py*7} ${tip[0]-px*7},${tip[1]-py*7}" fill="#c2410c"/>`+
+     `<circle cx="${tip[0]+dx*24}" cy="${tip[1]+dy*24}" r="11" fill="#fff" stroke="#c2410c" stroke-width="2"/><text x="${tip[0]+dx*24}" y="${tip[1]+dy*24+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#c2410c">+</text>`;
+  g.innerHTML=h;}catch(x){}}
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);offsOverlay();try{offsTrkSync();if(BT.xop&&BT.xop.k==='offs'&&BT.xop.seg){const m=$('bMode');if(m)m.textContent=m.textContent.replace('Párhuzamos eltolás','Szakasz eltolása');}}catch(x){}return r;};}
+{const f0=stepHint;stepHint=function(){const X=BT.xop;if(X&&X.k==='offs'){const s=X.seg?'Szakasz eltolása (csak a narancs szakasz mozdul, a végein falugrás keletkezik)':'Párhuzamos eltolás (a teljes fal)';
+  return `${s}: koppints / kattints az új helyre, vagy írd be a távolságot a felső mezőbe – pozitív érték a nyíllal jelölt (+) oldalra, negatív (−) a másik oldalra. Esc / Kész: mégse.`;}return f0.apply(this,arguments);};}
+{const f0=xopApply;xopApply=function(X,pTo){if(X&&X.k==='offs'&&X.wid){const L=bldLvl(),W=L.walls.find(w=>w.id===X.wid);const before=W?JSON.stringify(L.walls.map(w=>[w.id,w.x1,w.y1,w.x2,w.y2])):'';
+    const dd=W?(pTo[0]-X.pts[0][0])*X.n[0]+(pTo[1]-X.pts[0][1])*X.n[1]:0;BT.msgKeep=0;const r=f0.apply(this,arguments);
+    try{const L2=bldLvl(),aft=JSON.stringify(L2.walls.map(w=>[w.id,w.x1,w.y1,w.x2,w.y2]));const m=$('bMsg');
+      if(W&&aft!==before){if(!(m&&/eltolva/.test(m.textContent)))stMsg(`${X.seg?'Szakasz':'Fal'} eltolva ${uFmt(Math.abs(dd))} ${uDef()}-rel ${dd>=0?'a (+)':'a (−)'} oldalra. Visszavonás: Vissza.`,'ok');}
+      else if(W&&Math.abs(dd)>0.0005)stMsg('Az eltolás nem hajtható végre (ütközés vagy zárolt fal) – a rajz nem változott.','warn');}catch(x){}return r;}
+  return f0.apply(this,arguments);};}
+/* ===== 20:14 tablet / mobil: felugró billentyűzet – amíg nyitva van (a mező fókuszban, a látható terület érezhetően kisebb), az alsó eszközsor, a jobb oldali gomboszlop és a lépéssáv rejtve;
+   a fókuszált mező (és palettája) látható helyre kerül; a lap a billentyűzet fölötti területre rendeződik (viewport: interactive-widget=resizes-content) ===== */
+(function(){const st=document.createElement('style');st.textContent='body.bfs.kbopen #mobBar,body.bfs.kbopen #mobAct,body.bfs.kbopen #mobStep,body.bfs.kbopen #mobFsFab{display:none!important}';document.head.appendChild(st);
+  let H0=0;const vv=window.visualViewport;
+  const isIn=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&!/^(checkbox|radio|button|range|color|file)$/i.test(e.type||'')||e&&e.isContentEditable;
+  const sync=()=>{try{const h=vv?vv.height:innerHeight;H0=Math.max(H0,h,0);const ae=document.activeElement,kb=isIn(ae)&&(typeof MOB!=='undefined'&&(MOB.on||mobCoarse()))&&(h<H0*0.82||BT._kbForce);
+    const was=document.body.classList.contains('kbopen');document.body.classList.toggle('kbopen',!!kb);
+    if(kb){const r=ae.getBoundingClientRect(),top=(vv?vv.offsetTop:0)+8,bot=(vv?vv.offsetTop+vv.height:innerHeight)-8;if(r.bottom>bot||r.top<top){try{ae.scrollIntoView({block:'center',inline:'nearest'});}catch(x){}}}
+    if(kb!==was){try{mobStepSync();}catch(x){}}}catch(x){}};
+  if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);}let W0=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-W0)>40){W0=innerWidth;H0=vv?vv.height:innerHeight;}sync();});addEventListener('load',()=>{H0=Math.max(H0,vv?vv.height:innerHeight);});
+  H0=vv?vv.height:innerHeight;document.addEventListener('focusin',()=>{if(!document.body.classList.contains('kbopen'))H0=Math.max(H0,vv?vv.height:innerHeight);setTimeout(sync,350);setTimeout(sync,900);},true);document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('kbopen'))H0=Math.max(H0,vv?vv.height:innerHeight);},true);document.addEventListener('focusout',()=>setTimeout(sync,60),true);
+  addEventListener('orientationchange',()=>{setTimeout(()=>{if(Math.abs(innerWidth-W0)>40){W0=innerWidth;H0=vv?vv.height:innerHeight;}sync();},400);});})();
+/* 20:14: a szakasz-eltolás a falugrás-jelzőket (brkS/brkE) a visszavonási pont mentése ELŐTT állította be – visszavonás után a jelző megmaradt.
+   A visszavonási pont most a művelet előtti állapot (egy lépés, pontosan az eredeti állapotra) */
+{const f0=segOffset;segOffset=function(W,dist){const pre=hSnap(),n=BH.length;const r=f0.apply(this,arguments);try{if(BH.length>n&&hSnap()!==pre)BH[n]=pre;}catch(x){}return r;};}
 </script>
 </body>
 </html>
