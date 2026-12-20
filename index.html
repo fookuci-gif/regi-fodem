@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1396';window.APP_BUILD='2026-12-20 03:12';
+window.APP_VER='v1398';window.APP_BUILD='2026-12-20 09:50';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10430,6 +10430,13 @@ document.addEventListener('click',()=>setTimeout(v3TouchHelp,300),true);
 
 /* 01:27 tablet: érintős módban a méretcímke doboza nagyobb (könnyebb eltalálni ujjal) – a keretvastagság és a felirat mérete változatlan */
 (function(){const st=document.createElement('style');st.textContent='body.bfs #bSvg rect[data-idim]{transform-box:fill-box;transform-origin:center;transform:scale(1.4,2.3);vector-effect:non-scaling-stroke}';document.head.appendChild(st);})();
+/* 09:43 mobil / tablet: a „Menü” gomb kijelölés nélkül NEM a képernyő közepén véletlenül ott lévő elem helyi menüjét nyitja, hanem megmondja, mit kell tenni */
+{const f0=mobCtxCenter;mobCtxCenter=function(){if(!(BT.sel||[]).length){stMsg('Menü: előbb koppints egy elemre – a menü a kijelölt elem műveleteit mutatja (az elemen hosszan nyomva is megnyílik).','next');return;}return f0.apply(this,arguments);};}
+/* 09:43 telefon / tablet: a nyílás gyorsszerkesztője nem csúszik a jobb oldali Kész / Vissza oszlop alá, és a lap aljára sem lóg ki; mezői ujjnyiak, számbillentyűzettel */
+{const f0=qeShow;qeShow=function(){const r=f0.apply(this,arguments);try{if(typeof MOB!=='undefined'&&MOB.on){const q=$('bQe'),sv=$('bSvg'),ma=$('mobAct');if(q&&sv){const R=sv.getBoundingClientRect(),qr=q.getBoundingClientRect();
+  const lim=(ma&&getComputedStyle(ma).display!=='none'?ma.getBoundingClientRect().left:innerWidth)-6;let L=parseFloat(q.style.left)||0;if(R.left+L+qr.width>lim)L=Math.max(4,lim-R.left-qr.width);q.style.left=L+'px';
+  q.querySelectorAll('input').forEach(i=>{i.inputMode='decimal';});}}}catch(x){}return r;};}
+(function(){const st=document.createElement('style');st.textContent='body.bfs #bQe input{min-height:36px;font-size:16px}@media (max-width:599px){body.bfs #bSvg rect[data-idim]{transform:scale(1.2,1.7)!important}}';document.head.appendChild(st);})();
 </script>
 </body>
 </html>
