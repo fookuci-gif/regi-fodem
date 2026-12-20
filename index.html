@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1455';window.APP_BUILD='2026-12-20 21:10';
+window.APP_VER='v1464';window.APP_BUILD='2026-12-20 22:26';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10659,6 +10659,39 @@ document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.clo
    elavultak lehettek → koppintás / kattintás előtt a függő rajzolás azonnal lefut; a nyílás eszköznél nincs ritkítás. */
 addEventListener('pointerdown',()=>{try{if(BT._dThr){clearTimeout(BT._dThr);BT._dThr=0;bldDraw();}}catch(x){}},true);
 {const f0=bldDrawRAF;bldDrawRAF=function(){try{if(String(BT.tool||'').split(':')[0]==='op'&&BT._dThr){clearTimeout(BT._dThr);BT._dThr=0;}}catch(x){}return f0.apply(this,arguments);};}
+/* ===== 21:48 használhatóság: egyszerűbb alsó eszközsor tableten / telefonon – a ritkán használt gombok (Mentés, Megnyit, Feliratok, Szerk.vonal, Kilépés)
+   a „⋯ Több” gomb mögé kerülnek; az eszközsor így tableten egy sorban elfér, a rajz nagyobb. ===== */
+{const f0=mobBar;mobBar=function(){const had=!!$('mobBar');const B=f0.apply(this,arguments);try{if(!B||B.querySelector('[data-ma=more]'))return B;
+  const sel=['[data-ma=save]','[data-ma=open]','[data-ma=lbl]','[data-mt=cline]','[data-ma=exit]'];const M=document.createElement('div');M.id='mobMore';M.className='hidden';
+  const mb=document.createElement('button');mb.type='button';mb.dataset.ma='more';mb.innerHTML='<b>⋯</b>Több';
+  const place=()=>{sel.forEach(s=>{const x=B.querySelector(':scope > '+s)||document.querySelector('#mobBar '+s);if(x&&x.parentNode!==M)M.appendChild(x);});};
+  place();setTimeout(place,0);setTimeout(place,300);
+  const ex=B.querySelector('[data-ma=exit]')||M.querySelector('[data-ma=exit]');B.appendChild(mb);B.appendChild(M);
+  mb.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();place();M.classList.toggle('hidden');mb.classList.toggle('on',!M.classList.contains('hidden'));},true);
+  M.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{M.classList.add('hidden');mb.classList.remove('on');},0);},true);
+  document.addEventListener('pointerdown',e=>{if(!M.classList.contains('hidden')&&!M.contains(e.target)&&!mb.contains(e.target)){M.classList.add('hidden');mb.classList.remove('on');}},true);}catch(x){}return B;};}
+(function(){const st=document.createElement('style');st.textContent='#mobMore{position:fixed;right:74px;bottom:calc(var(--mbH,64px) + 6px);z-index:99999!important;background:#fff;border-radius:12px;box-shadow:0 8px 24px #0004;display:flex;flex-direction:column;padding:6px;gap:4px;min-width:190px}'+
+ '#mobMore.hidden{display:none!important}#mobMore button{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;min-height:46px;padding:0 14px!important;border:0!important;background:#f1f5f9!important;color:#0f172a!important;border-radius:8px;font-size:15px!important;text-align:left;width:100%!important;max-width:none!important}#mobMore button b{font-size:18px}';document.head.appendChild(st);})();
+/* 21:48 telefon: az alsó eszközsor két sorba tördel (eddig vízszintesen görgetni kellett, a jobb oldali gombok – Menü, Adatok, Több – nem látszottak) */
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){html body.bfs #mobBar{flex-wrap:wrap!important;overflow-x:visible!important;justify-content:flex-start}html body.bfs #mobBar>button{flex:1 1 15%!important;min-width:0!important;max-width:none!important}html body.bfs #mobBar>.sep{display:none!important}}';document.head.appendChild(st);
+  const upd=()=>{try{const B=$('mobBar');if(B&&document.body.classList.contains('bfs'))document.documentElement.style.setProperty('--mbH',Math.round(B.getBoundingClientRect().height)+'px');}catch(x){}};addEventListener('resize',()=>setTimeout(upd,50));setTimeout(upd,500);setInterval(upd,1500);})();
+/* 21:48 tableten: 3D / metszet nézetben az alsó eszközsor egy rajzeszközére koppintva automatikusan visszaáll az alaprajz
+   (eddig a 3D maradt elöl, a kiválasztott eszközzel nem lehetett rajzolni) */
+{const f0=mobTool;mobTool=function(t){try{const V=$('bViews');if(V){const bs=[...V.querySelectorAll('button')],act=bs.find(b=>b.classList.contains('on')||b.classList.contains('primary')),pl=bs.find(b=>/Alaprajz/.test(b.textContent));if(act&&pl&&act!==pl)pl.click();}}catch(x){}return f0.apply(this,arguments);};}
+/* 21:48 gyors szintváltás: a felső állapotsorban „🏢 <szint> ▾” gomb – koppintásra a szintek listája, egy koppintással átvált
+   (eddig az Adatok lapot kellett megnyitni és ott görgetni) */
+function lvlChipUI(){try{const bar=document.querySelector('#pg-bld .bstat');if(!bar||!BLD)return;let b=$('bLvlChip');
+  if(!b){b=document.createElement('button');b.type='button';b.id='bLvlChip';b.style.cssText='padding:1px 8px;font-size:12px;margin-left:6px;font-weight:700';const lp=$('bLayPick');bar.insertBefore(b,lp?lp.nextSibling:bar.firstChild);
+    b.onclick=e=>{e.stopPropagation();let P=$('bLvlPop');if(P){P.remove();return;}P=document.createElement('div');P.id='bLvlPop';const r=b.getBoundingClientRect();
+      P.style.cssText=`position:fixed;left:${Math.max(4,r.left)}px;top:${r.bottom+4}px;z-index:99999;background:#fff;border-radius:10px;box-shadow:0 8px 24px #0004;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:200px`;
+      P.innerHTML=BLD.levels.slice().reverse().map(L=>`<button type="button" data-lv="${L.id}" style="min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;font-size:15px;background:${L.id===BLD.cur?'#dbeafe':'#f1f5f9'};font-weight:${L.id===BLD.cur?700:400}">${esc(L.name||L.id)}</button>`).join('');
+      document.body.appendChild(P);P.onclick=ev=>{const x=ev.target.closest('[data-lv]');if(!x)return;P.remove();if(x.dataset.lv===BLD.cur)return;BLD.cur=x.dataset.lv;BT.sel=[];BT.rec=null;try{recPanel();}catch(_){}bldTool(BT.tool);bldAll();BT.msgKeep=Date.now()+2500;stMsg('Szint: '+(bldLvl().name||''),'ok');};
+      setTimeout(()=>document.addEventListener('pointerdown',function h(ev){if(!P.contains(ev.target)&&ev.target!==b){P.remove();document.removeEventListener('pointerdown',h,true);}},true),0);};}
+  const t='🏢 '+(bldLvl().name||'')+' ▾';if(b.textContent!==t)b.textContent=t;}catch(x){}}
+{const f0=bldAll;bldAll=function(){const r=f0.apply(this,arguments);try{if(!BT._liteAll)lvlChipUI();}catch(x){}return r;};}
+/* 21:48: nyílás eszköznél kattintás / koppintás előtt a függő (képkockára váró) előnézet-rajzolás is azonnal lefut – terhelt gépen az
+   előnézetből számolt helyzet (BT.opPrev) egy képkockával elavult lehetett, és a lerakás elmaradt */
+addEventListener('pointerdown',e=>{try{if(String(BT.tool||'').split(':')[0]==='op'&&BT.rafD&&e.target&&e.target.closest&&e.target.closest('#bSvg')){cancelAnimationFrame(BT.rafD);BT.rafD=0;bldDraw();}}catch(x){}},true);
 </script>
 </body>
 </html>
