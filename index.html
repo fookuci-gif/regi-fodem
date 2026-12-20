@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1386';window.APP_BUILD='2026-12-20 02:12';
+window.APP_VER='v1396';window.APP_BUILD='2026-12-20 03:12';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10397,7 +10397,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
   addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
   const st=document.createElement('style');st.textContent='canvas{touch-action:none}';document.head.appendChild(st);
   /* nézetváltás az Adatok lapról → a lap bezárul (a nézet látszik) */
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bright button');if(!b||!document.body.classList.contains('bfs')||!document.body.classList.contains('bsheet'))return;
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bright button');if(!b||!document.body.classList.contains('bfs')||!document.body.classList.contains('bsheet'))return;if(b.closest('.bLvls')&&b.dataset.l){setTimeout(()=>{try{bShClose();stMsg('Szint: '+bldLvl().name+' – az Adatok gombbal vissza a szintekhez.','ok');}catch(x){}},60);return;}
     if(/^(Alaprajz|3D|\+ ?Metszet|[A-ZÁÉÍÓÖŐÚÜŰ][0-9]?\s*[–-]\s*[A-ZÁÉÍÓÖŐÚÜŰ][0-9]?)$/.test(b.textContent.trim()))setTimeout(()=>{try{bShClose();}catch(x){}},60);},true);
 })();
 /* érintős súgó a 3D nézetben */
@@ -10418,10 +10418,18 @@ document.addEventListener('click',()=>setTimeout(v3TouchHelp,300),true);
  'html body.bfs #mobOpMenu{max-height:calc(100vh - var(--mbH,64px) - 70px);overflow-y:auto}';document.head.appendChild(st);})();
 /* 00:25: ha egy eszköz induláskor nem ír saját utasítást, az eszközgomb súgója jelenik meg utasításként (pl. Lépcső, Kiváltó) */
 {const f0=bldTool;bldTool=function(t){const m=$('bMsg'),before=m?m.textContent:'';const r=f0.apply(this,arguments);
-  setTimeout(()=>{try{const m2=$('bMsg');if(!(typeof MOB!=='undefined'&&MOB.on)||!['stair','kv','sec','chim','beam','hole','col','insp'].includes(String(t).split(':')[0]))return;if(!m2||m2.textContent!==before||BT.tool!==t||BT.xop)return;const b=document.querySelector(`#bTools [data-tool="${t}"]`);const ti=b&&b.title;
+  setTimeout(()=>{try{const m2=$('bMsg');if(!(typeof MOB!=='undefined'&&MOB.on)||!['stair','kv','sec','chim','beam','hole','col','insp'].includes(String(t).split(':')[0]))return;if(!m2||m2.textContent!==before||BT.tool!==t||BT.xop)return;const b=document.querySelector(`#bTools [data-tool="${t}"]`);const HN={beam:'Gerenda / áthidaló: koppints a kezdőpontjára, majd a végpontjára (falra, pillérre illeszthető)',col:'Pillér: koppints a pillér helyére',chim:'Kémény: koppints a falra, ahová a kémény kerül'};const ti=HN[String(t).split(':')[0]]||(b&&b.title);
     if(ti&&!['sel','pan'].includes(String(t).split(':')[0]))stMsg(ti.replace(/^([^:]{2,30}):\s*/,'$1: ')+(/Esc/.test(ti)?'':' · Kész / Esc: befejezés.'),'next');}catch(x){}},80);return r;};}
 /* 00:25 javítás: a lépéssáv csak a zöld „kész” üzenetnél fogja meg a koppintást (elrejtéshez); lépésutasításnál / hibánál átengedi a rajzra (különben a sáv alatti pontot nem lehetett megadni) */
 {const f0=mobStepSync;mobStepSync=function(){const r=f0.apply(this,arguments);try{const b=$('mobStep'),m=$('bMsg');if(b){const okm=m&&/ok|2e7d32/.test(m.style.color||'')&&m.dataset.kind!=='next'&&!(BT.xop||BT.draw);b.style.pointerEvents=okm?'auto':'none';}}catch(x){}return r;};}
+/* 01:27 tablet: méretvonal / belmagasság helyszíni szerkesztése ujjal – nagyobb koppintási felület a címkén (láthatatlan perem), nagyobb szerkesztőmező, számbillentyűzet */
+(function(){const st=document.createElement('style');st.textContent=
+  'body.bfs #bIdimInl,body.bfs #bIdimIn,body.bfs #bBmInl,body.bfs #bBmInl input{min-height:40px!important;font-size:18px!important;min-width:90px}';document.head.appendChild(st);
+ document.addEventListener('focusin',e=>{const t=e.target;if(t&&/^(bIdimInl|bIdimIn)$/.test(t.id||'')||t&&t.closest&&t.closest('#bBmInl')&&t.tagName==='INPUT'){try{if(typeof MOB!=='undefined'&&(MOB.on||mobCoarse()))t.inputMode='decimal';}catch(x){}}},true);})();
+
+
+/* 01:27 tablet: érintős módban a méretcímke doboza nagyobb (könnyebb eltalálni ujjal) – a keretvastagság és a felirat mérete változatlan */
+(function(){const st=document.createElement('style');st.textContent='body.bfs #bSvg rect[data-idim]{transform-box:fill-box;transform-origin:center;transform:scale(1.4,2.3);vector-effect:non-scaling-stroke}';document.head.appendChild(st);})();
 </script>
 </body>
 </html>
