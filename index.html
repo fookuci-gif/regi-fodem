@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1452';window.APP_BUILD='2026-12-20 19:50';
+window.APP_VER='v1455';window.APP_BUILD='2026-12-20 21:10';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10274,7 +10274,7 @@ function mobHdrOff(){try{if(typeof MOB==='undefined'||!MOB.on)return 0;const sv=
 {const TN={sel:'kijelölés',wall:'fal',op:'nyílás',slab:'födém',dim:'méretvonal',txt:'szöveg',pan:'mozgatás',cal:'méretarány',caldim:'méretarány',bgmv:'háttér mozgatása',
   room:'helyiségek',col:'pillér',beam:'gerenda',chim:'kémény',kv:'kiváltó',insp:'vizsgálati hely',stair:'lépcső',hole:'áttörés',cel:'kiváltó',sec:'metszetvonal',jav:'javaslat',pick:'kiválasztás',cline:'szerkesztővonal'},
   TL={op:'o',slab:'s',hole:'s',dim:'d',txt:'d',col:'cb',beam:'cb',chim:'ch',kv:'ath',cel:'ath',insp:'vh',stair:'st',room:'r',sec:'sec',cline:'sz',bgmv:'bg',cal:'bg',caldim:'bg'};
- function modeTxt(){try{const m=$('bMode');if(!m||!BLD)return;const t=String(BT.tool||'').split(':')[0];const ty=String(BT.tool||'').split(':')[1];
+ function modeTxt(){try{const m=$('bMode');if(!m||!BLD)return;const t=String(BT.tool||'').split(':')[0];const ty=String(BT.tool||'').split(':')[1]||(String(BT.tool)==='op'?BT.opType:'');
    const nm=TN[t]||t,lk=t==='op'&&ty?(ty==='door'?'do':ty==='window'?'wi':'o'):(TL[t]||'w');
    const v=`${BT.xop&&typeof XOPN!=='undefined'?XOPN[BT.xop.k]+' · ':''}${nm} · ${bldLvl().name} · réteg: ${LAYDEF[lk]||LAYDEF.w}`;if(m.textContent!==v)m.textContent=v;}catch(x){}}
  const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);modeTxt();return r;};}
@@ -10548,7 +10548,7 @@ addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.close
 /* 14:06 gyorsítás: lebegtetett előnézet (Húzás / Másolat / falrajzolás / eltolás célpont) – ha a rajzolás drága, legfeljebb minden második képkockában rajzol újra
    (tableten a ceruza 120 Hz-en küldi a mozdulatokat; eddig mindegyik teljes újrarajzolást kért) */
 {const f0=bldDraw;bldDraw=function(){const t=performance.now();try{return f0.apply(this,arguments);}finally{BT._dDur=performance.now()-t;BT._dLast=performance.now();}};}
-{const f0=bldDrawRAF;bldDrawRAF=function(){try{if((BT.xop||BT.draw)&&!BT.drag&&BT._dDur>6){const gap=Math.min(80,BT._dDur*2.5),el=performance.now()-(BT._dLast||0);if(el<gap){if(!BT._dThr)BT._dThr=setTimeout(()=>{BT._dThr=0;f0();},gap-el);return;}}}catch(x){}return f0.apply(this,arguments);};}
+{const f0=bldDrawRAF;bldDrawRAF=function(){try{if((BT.xop||BT.draw)&&!BT.drag&&BT._dDur>6&&String(BT.tool||'').split(':')[0]!=='op'){const gap=Math.min(80,BT._dDur*2.5),el=performance.now()-(BT._dLast||0);if(el<gap){if(!BT._dThr)BT._dThr=setTimeout(()=>{BT._dThr=0;f0();},gap-el);return;}}}catch(x){}return f0.apply(this,arguments);};}
 
 /* 17:02 „nem hozza létre első koppintásra a nyílást”: a Nyílás gomb eddig csak egy almenüt nyitott, a falra koppintás pedig csak bezárta a menüt.
    Most a gomb azonnal a legutóbb használt nyílástípust (először: Ablak) indítja – a menü mellette nyitva marad a típusváltáshoz –, és az ELSŐ falra koppintás
@@ -10649,6 +10649,16 @@ function wStubInfo(L,S){try{if(!S||wLen(S)>1.2)return null;const E=[[S.x1,S.y1],
   const ay0=R.top+oy0,ay1=R.top+oy1,upY=topY,dnY=botY-qr.height,clash=t=>!(t+qr.height<ay0||t>ay1);let Y=(ay0+ay1)/2>mid?upY:dnY;if(clash(Y))Y=Y===upY?dnY:upY;
   const op=(q.offsetParent||document.body).getBoundingClientRect();q.style.top=Math.round(Y-op.top)+'px';q.style.left=Math.round(R.left+8-op.left)+'px';
   setTimeout(()=>{const ae=document.activeElement;if(ae&&q.contains(ae)&&ae.tagName==='INPUT')ae.blur();},20);}catch(x){}return r;};}
+/* 20:35 Adatok gomb tableten: ha van kijelölt elem, az ADATAI nyílnak (az alsó Tulajdonságok sáv kinyílik) – eddig a szint- / épületadatok lapja jött fel,
+   a kijelölt fal adatait a lap alján kellett keresni. A lapon felül gomb vezet a szint- és épületadatokhoz, ill. vissza. */
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#mobBar [data-ma=props]');if(!b||typeof MOB==='undefined'||!MOB.on)return;
+  const P=$('bPropPal'),has=(BT.sel||[]).length>0&&P&&getComputedStyle(P).display!=='none';
+  if(has&&!document.body.classList.contains('bsheet')){if(P.classList.contains('mcol')){e.preventDefault();e.stopImmediatePropagation();P.classList.remove('mcol');BT.msgKeep=Date.now()+3500;stMsg('A kijelölt elem adatai lent nyíltak ki. Szint- és épületadatok: koppints még egyszer az Adatok gombra.','info');return;}
+    P.classList.add('mcol');}}catch(x){}},true);
+/* 20:35: a ritkított előnézet (14:06) miatt a lerakás pillanatában az előnézetből számolt adatok (pl. nyílás helye: BT.opPrev) egy képkockával
+   elavultak lehettek → koppintás / kattintás előtt a függő rajzolás azonnal lefut; a nyílás eszköznél nincs ritkítás. */
+addEventListener('pointerdown',()=>{try{if(BT._dThr){clearTimeout(BT._dThr);BT._dThr=0;bldDraw();}}catch(x){}},true);
+{const f0=bldDrawRAF;bldDrawRAF=function(){try{if(String(BT.tool||'').split(':')[0]==='op'&&BT._dThr){clearTimeout(BT._dThr);BT._dThr=0;}}catch(x){}return f0.apply(this,arguments);};}
 </script>
 </body>
 </html>
