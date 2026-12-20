@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1368';window.APP_BUILD='2026-12-19 21:50';
+window.APP_VER='v1382';window.APP_BUILD='2026-12-20 00:37';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -7191,13 +7191,13 @@ function propPal(){let P=$('bPropPal');if(!P){P=document.createElement('div');P.
   return P;}
 /* a beállító paletták helye: mindig bal oldalt, az eszköztár mellett */
 /* Tulajdonságpaletta: széles képernyőn a rajz mellé dokkolva (nem takar), keskenyen lebegő; a felhasználó váltogathatja */
-function palDock(P){P=P||$('bPropPal');if(!P)return;const want=(LS.get('regiFodem.palDock',true)!==false)&&innerWidth>=1200,bed=document.querySelector('#pg-bld .bed')||document.querySelector('.bed');
+function palDock(P){P=P||$('bPropPal');if(!P)return;const want=(LS.get('regiFodem.palDock',true)!==false)&&innerWidth>=1200&&!(typeof MOB!=='undefined'&&MOB.on),bed=document.querySelector('#pg-bld .bed')||document.querySelector('.bed');
   if(!$('bPalDock')&&$('bPalBar')){const b=document.createElement('button');b.type='button';b.id='bPalDock';b.className='paldockb';$('bPalBar').insertBefore(b,$('bPalX'));b.onclick=e=>{e.stopPropagation();LS.set('regiFodem.palDock',!P.classList.contains('docked'));palDock(P);try{propPal();}catch(x){}};}
   if(want&&bed){if(P.parentNode!==bed){const T=$('bTools');bed.insertBefore(P,T?T.nextSibling:bed.firstChild);}P.classList.add('docked');bed.classList.add('withpal');P.style.cssText='';P.style.display='flex';}
   else{if(P.parentNode!==document.body)document.body.appendChild(P);P.classList.remove('docked');if(bed)bed.classList.remove('withpal');P.style.cssText=`position:fixed;left:120px;top:170px;width:350px;max-height:calc(100vh - 140px);z-index:55;display:none;flex-direction:column`;}
   if($('bPalDock')){$('bPalDock').textContent=P.classList.contains('docked')?'⇱':'⇲';$('bPalDock').title=P.classList.contains('docked')?'Lebegő paletta (a rajz fölött, húzható)':'Rögzítés a rajz mellé (nem takar)';}
   try{if(typeof bldFit==='function'&&BLD)setTimeout(()=>{try{bldDraw();}catch(x){}},0);}catch(x){}}
-addEventListener('resize',()=>{const P=$('bPropPal');if(P){const d=P.classList.contains('docked'),w=(LS.get('regiFodem.palDock',true)!==false)&&innerWidth>=1200;if(d!==w){palDock(P);try{propPal();}catch(x){}}}});
+addEventListener('resize',()=>{const P=$('bPropPal');if(P){const d=P.classList.contains('docked'),w=(LS.get('regiFodem.palDock',true)!==false)&&innerWidth>=1200&&!(typeof MOB!=='undefined'&&MOB.on);if(d!==w){palDock(P);try{propPal();}catch(x){}}}});
 function palAnchor(P){const T=$('bTools');if(!T||!P)return;const r=T.getBoundingClientRect();if(LS.get('regiFodem.palPos',null)==='right'){P.style.right='auto';P.style.left=Math.round(innerWidth-(P.offsetWidth||350)-4)+'px';P.style.top='40px';P.style.maxHeight=(innerHeight-48)+'px';return;}P.style.right='auto';P.style.left=Math.round(r.right+8)+'px';let tp=r.top;const vb=$('bView')&&$('bView').querySelector('.bvbar');if(vb){const b=vb.getBoundingClientRect();if(b.height)tp=Math.max(tp,b.bottom+6);}P.style.top=Math.round(Math.max(8,Math.min(innerHeight-260,tp)))+'px';P.style.maxHeight=(innerHeight-parseInt(P.style.top)-8)+'px';}
 /* ===== csoportos szerkesztés: több azonos típusú elem egyszerre ===== */
 const MULTI_SKIP=new Set(['x1','y1','x2','y2','len','ang','d','d2','x','y','xa','ya','xb','yb','name','s','off']);
@@ -8979,7 +8979,7 @@ if(typeof bldFast==='function'){const f0=bldFast;bldFast=function(){try{mobDecl(
 {const f0=bldInit;bldInit=function(){const r=f0.apply(this,arguments);try{mobInit();if(BLD&&mobCoarse()&&innerWidth<1000&&!MOB.on&&!BT._mobAuto){BT._mobAuto=1;mobFs(true);}}catch(x){}return r;};}
 setTimeout(()=>{try{mobInit();}catch(x){}},0);
 /* telefonon / tableten (érintőképernyő, keskeny kijelző) indításkor rögtön az alaprajz-szerkesztő jön be: üres épület (földszint + tetőtér) teljes képernyőn; szint az „Adatok” lapon adható hozzá, projektfájl a „Megnyit” gombbal */
-function mobPhone(){try{return mobCoarse()&&Math.min(screen.width,screen.height)<1000&&!navigator.webdriver;}catch(x){return false;}}
+function mobPhone(){try{return mobCoarse()&&Math.min(screen.width,screen.height)<1400&&!navigator.webdriver;}catch(x){return false;}}
 function mobAutoStart(){if(!mobPhone()&&String(LS.get('regiFodem.mobTest',null))!=='1')return;const t=document.querySelector('[data-t=bld]');if(t)t.click();setTimeout(()=>{if(!BLD){const c=$('bCreate');if(c)c.click();}setTimeout(()=>{if(BLD&&!MOB.on)mobFs(true);mobNoKbd();setTimeout(mobNoKbd,200);},150);},150);}
 if(document.readyState==='complete')setTimeout(mobAutoStart,50);else addEventListener('load',()=>setTimeout(mobAutoStart,50));
 
@@ -10358,6 +10358,59 @@ function offsOverlay(){try{const sv=$('bSvg');if(!sv)return;let g=sv.querySelect
 /* 20:14: a szakasz-eltolás a falugrás-jelzőket (brkS/brkE) a visszavonási pont mentése ELŐTT állította be – visszavonás után a jelző megmaradt.
    A visszavonási pont most a művelet előtti állapot (egy lépés, pontosan az eredeti állapotra) */
 {const f0=segOffset;segOffset=function(W,dist){const pre=hSnap(),n=BH.length;const r=f0.apply(this,arguments);try{if(BH.length>n&&hSnap()!==pre)BH[n]=pre;}catch(x){}return r;};}
+
+/* 00:25 tablet: helyszíni (érintős) módban a Tulajdonságok paletta SOHA nincs a rajz mellé / fölé rögzítve (fekvő tableten 1200 px fölött is a mobilos alsó sáv, kijelölés nélkül rejtve) */
+{const f0=mobFs;mobFs=function(){const r=f0.apply(this,arguments);try{palDock();propPal();}catch(x){}return r;};}
+/* 00:25 tablet: a felső szerkesztő paletta gombjai a teljes feliratukkal (nincs levágás), a kinyitott Tulajdonságok paletta nem csúszik a jobb oldali Kész / Vissza oszlop alá */
+(function(){const st=document.createElement('style');st.textContent=
+ 'body.bfs #bPet.mobdock button{width:auto!important;max-width:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;padding-left:8px!important;padding-right:8px!important}'+
+ 'body.bfs #bPet.mobdock button *{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}'+
+ 'html body.bfs #bPropPal:not(.mcol){right:68px!important}';document.head.appendChild(st);})();
+/* 00:25 tablet (≥ 600 px széles): a felső szerkesztő paletta és az alsó eszközsor TÖRDELŐDIK – minden gomb látható, nem kell oldalra görgetni */
+(function(){const st=document.createElement('style');st.textContent='@media (min-width:600px){body.bfs #bPet.mobdock{flex-wrap:wrap!important;overflow-x:visible!important}body.bfs #mobBar{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:4px}}';document.head.appendChild(st);})();
+/* az alsó eszközsor tényleges magassága (tableten két sor) – a fölé helyezett paletták ehhez igazodnak */
+function mobBarH(){try{const b=$('mobBar');const h=b&&getComputedStyle(b).display!=='none'?Math.round(b.getBoundingClientRect().height):0;document.documentElement.style.setProperty('--mbH',(h||64)+'px');}catch(x){}}
+(function(){const st=document.createElement('style');st.textContent='html body.bfs #bPropPal{bottom:var(--mbH,64px)!important}html body.bfs #mobOpMenu{bottom:calc(var(--mbH,64px) + 2px)!important}';document.head.appendChild(st);
+  addEventListener('resize',()=>setTimeout(mobBarH,50));})();
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);mobBarH();return r;};}
+/* 00:25: eszközváltáskor a korábbi zöld „kész” üzenet azonnal eltűnik a lépéssávról (nem takarja az új eszköz utasítását) */
+{const f0=bldTool;bldTool=function(){const m=$('bMsg');try{if(m&&/ok|2e7d32/.test(m.style.color||''))BT._msDis=m.textContent.trim();}catch(x){}return f0.apply(this,arguments);};}
+/* 00:25 tablet: az „Adatok” lap (szintek, nézetek) – a jobb oldali gomboszlop mellett, az alsó eszközsor fölött; saját „✕ Bezárás” gomb a tetején; Esc is bezárja */
+(function(){const st=document.createElement('style');st.textContent='html body.bfs.bsheet .bright{bottom:var(--mbH,64px)!important;right:68px!important;padding-top:0!important}'+
+  '#bShX{position:sticky;top:0;z-index:2;display:none;width:100%;margin:0 0 6px;min-height:40px;font-weight:700;background:#f1f5f9;border:0;border-bottom:1px solid #cbd5e1;text-align:right;padding:0 12px}body.bfs.bsheet #bShX{display:block}';document.head.appendChild(st);})();
+function bShClose(){document.body.classList.remove('bsheet');const b=document.querySelector('#mobBar [data-ma=props],#mobAct [data-ma=props]');if(b)b.classList.remove('on');}
+function bShX(){try{const R=document.querySelector('.bright');if(!R||$('bShX'))return;const b=document.createElement('button');b.type='button';b.id='bShX';b.textContent='✕ Bezárás';b.onclick=e=>{e.preventDefault();e.stopPropagation();bShClose();};R.insertBefore(b,R.firstChild);}catch(x){}}
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);bShX();return r;};}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('bsheet')&&document.body.classList.contains('bfs')){bShClose();}},true);
+/* ===== 00:25 tablet: 3D nézet és metszet – két ujjas csippentéssel nagyítás / kicsinyítés (a görgős nagyítással azonos módon, az ujjak közepe körül);
+   csippentés közben a forgatás / eltolás nem ugrál; érintős súgó; nézetváltáskor az Adatok lap bezárul ===== */
+(function(){const P=new Map();let pin=null;
+  const host=t=>{let e=t;while(e&&e!==document.body){if(e.id==='bSvg')return null;if(typeof e.onwheel==='function'&&(e.tagName==='CANVAS'||e.closest('.bsecv,#bSec,.secv,[data-secv]')||e.getBoundingClientRect().height>120))return e;e=e.parentElement;}return null;};
+  const mid=()=>{const a=[...P.values()];return [(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2];},dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const h=host(e.target);if(!h)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,h});
+    if(P.size===2){const hs=[...P.values()].map(v=>v.h);if(hs[0]===hs[1]){pin={h,d0:dist(),f:h.tagName==='CANVAS'?1.12:1.2};e.stopImmediatePropagation();e.preventDefault();}}else if(P.size>2){e.stopImmediatePropagation();}},true);
+  addEventListener('pointermove',e=>{const v=P.get(e.pointerId);if(!v)return;v.x=e.clientX;v.y=e.clientY;if(!pin)return;e.stopImmediatePropagation();e.preventDefault();
+    if(P.size<2)return;const d=dist(),[mx,my]=mid();let n=0;
+    while(d/pin.d0>pin.f&&n<8){pin.h.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,clientX:mx,clientY:my,bubbles:true,cancelable:true}));pin.d0*=pin.f;n++;}
+    while(pin.d0/d>pin.f&&n<8){pin.h.dispatchEvent(new WheelEvent('wheel',{deltaY:100,clientX:mx,clientY:my,bubbles:true,cancelable:true}));pin.d0/=pin.f;n++;}},true);
+  const end=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(pin){e.stopImmediatePropagation();if(P.size===0)pin=null;}};
+  addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+  const st=document.createElement('style');st.textContent='canvas{touch-action:none}';document.head.appendChild(st);
+  /* nézetváltás az Adatok lapról → a lap bezárul (a nézet látszik) */
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.bright button');if(!b||!document.body.classList.contains('bfs')||!document.body.classList.contains('bsheet'))return;
+    if(/^(Alaprajz|3D|\+ ?Metszet|[A-ZÁÉÍÓÖŐÚÜŰ][0-9]?\s*[–-]\s*[A-ZÁÉÍÓÖŐÚÜŰ][0-9]?)$/.test(b.textContent.trim()))setTimeout(()=>{try{bShClose();}catch(x){}},60);},true);
+})();
+/* érintős súgó a 3D nézetben */
+function v3TouchHelp(){try{if(!(typeof MOB!=='undefined'&&(MOB.on||mobCoarse())))return;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.nodeValue.indexOf('bal egér: forgatás')>=0)n.nodeValue='egy ujj / ceruza: forgatás · két ujj: csippentés = nagyítás · koppintás: elem kijelölése';else if(/^görgő: nagyítás · húzás: eltolás/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/^görgő: nagyítás · húzás: eltolás · kattintás: elem kijelölése · dupla kattintás: teljes nézet/,'két ujj: csippentés = nagyítás · egy ujj: eltolás · koppintás: elem kijelölése · dupla koppintás: teljes nézet');}}catch(x){}}
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);setTimeout(v3TouchHelp,0);return r;};}
+document.addEventListener('click',()=>setTimeout(v3TouchHelp,300),true);
+
+/* érintős eszközön az üzenetek „kattints” helyett „koppints” (állapotsor) */
+{const f0=stMsg;stMsg=function(t,k){try{if(typeof MOB!=='undefined'&&(MOB.on||mobCoarse())&&typeof t==='string')t=t.replace(/\bkattints\b/g,'koppints').replace(/\bKattints\b/g,'Koppints').replace(/\bkattintással\b/g,'koppintással');}catch(x){}return f0.call(this,t,k);};}
+/* az üzenetsávba közvetlenül írt szövegekben is: érintős eszközön „koppints” */
+(function(){const fix=()=>{try{const m=$('bMsg');if(!m||!(typeof MOB!=='undefined'&&(MOB.on||mobCoarse())))return;const t=m.textContent;if(!/[Kk]attint(s|ással)\b/.test(t))return;
+  const n=t.replace(/\bkattints\b/g,'koppints').replace(/\bKattints\b/g,'Koppints').replace(/\bkattintással\b/g,'koppintással');if(n!==t&&m.children.length===0)m.textContent=n;}catch(x){}};
+  const go=()=>{const m=$('bMsg');if(!m)return setTimeout(go,500);new MutationObserver(fix).observe(m,{childList:true,characterData:true,subtree:true});};go();})();
 </script>
 </body>
 </html>
