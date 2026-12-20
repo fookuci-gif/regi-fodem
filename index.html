@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1443';window.APP_BUILD='2026-12-20 17:17';
+window.APP_VER='v1448';window.APP_BUILD='2026-12-20 19:27';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10518,11 +10518,11 @@ function rmDimSvg(){try{const sv=$('bSvg');if(!sv||!BLD)return;let g=sv.querySel
     const W=x1-x0,H=y1-y0;if(W*k<130||H*k<100)return;
     const lab=(ax,a0,b0,cx,cy)=>{const t=uFmt(b0-a0),w=Math.max(30,t.length*7.6+10);return `<g class="rmd"><rect x="${cx-w/2}" y="${cy-10}" width="${w}" height="20" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.2" data-xd="${ax}:${a0.toFixed(4)}:${b0.toFixed(4)}" style="cursor:text"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8" data-xd="${ax}:${a0.toFixed(4)}:${b0.toFixed(4)}" style="cursor:text">${t}</text></g>`;};
     const off=Math.max(Math.min(0.55,H*0.18),34/k),yy=y1-off,a=bdS(x0,yy),b=bdS(x1,yy);
-    h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[a,b].map(q=>`<line x1="${q[0]}" y1="${q[1]-6}" x2="${q[0]}" y2="${q[1]+6}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
-    const m=bdS((x0+x1)/2,yy);h+=lab(0,x0,x1,m[0],m[1]);
+    {const alt=bdS(x0,y0+off)[1]-a[1];h+=`<g class="rmdg" data-alt="0,${alt.toFixed(1)}">`+`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[a,b].map(q=>`<line x1="${q[0]}" y1="${q[1]-6}" x2="${q[0]}" y2="${q[1]+6}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
+    const m=bdS((x0+x1)/2,yy);h+=lab(0,x0,x1,m[0],m[1])+'</g>';}
     const offx=Math.max(Math.min(0.55,W*0.18),Math.max(34,uFmt(H).length*3.8+5+24)/k),xx=x0+offx,c=bdS(xx,y0),d=bdS(xx,y1);
-    h+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[c,d].map(q=>`<line x1="${q[0]-6}" y1="${q[1]}" x2="${q[0]+6}" y2="${q[1]}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
-    const n=bdS(xx,(y0+y1)/2);h+=lab(1,y0,y1,n[0],n[1]);});
+    {const alt=bdS(x1-offx,y0)[0]-c[0];h+=`<g class="rmdg" data-alt="${alt.toFixed(1)},0">`+`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[c,d].map(q=>`<line x1="${q[0]-6}" y1="${q[1]}" x2="${q[0]+6}" y2="${q[1]}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
+    const n=bdS(xx,(y0+y1)/2);h+=lab(1,y0,y1,n[0],n[1])+'</g>';}});
   g.innerHTML=h;const root=sv.querySelector('#bRoot')||sv;root.appendChild(g);}catch(x){}}
 {const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);rmDimSvg();return r;};}
 /* méretlánc / helyiségméret átírása után mindig friss visszaigazolás az üzenetsávon */
@@ -10555,7 +10555,7 @@ addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.close
    már le is rakja a nyílást (a menü bezárul, a koppintás nem vész el). */
 {const f0=mobOpMenu;mobOpMenu=function(btn){const open=!!$('mobOpMenu');if(!open){try{const t=LS.get('regiFodem.lastOp',null)||'op:window';mobTool(t);BT._opMenuAuto=true;}catch(x){}}const r=f0.apply(this,arguments);
   try{const m=$('mobOpMenu');if(m){const cur=LS.get('regiFodem.lastOp',null)||'op:window';m.querySelectorAll('[data-o]').forEach(b=>{if(b.dataset.o===cur){b.style.background='#dbeafe';b.style.fontWeight='700';}});
-    m.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){try{LS.set('regiFodem.lastOp',b.dataset.o);}catch(x){}}},true);
+    m.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){BT.msgKeep=0;try{$('bMsg').textContent='';}catch(x){}try{LS.set('regiFodem.lastOp',b.dataset.o);}catch(x){}}},true);
     if(!open){BT.msgKeep=Date.now()+5000;stMsg(`${({'op:window':'Ablak','op:door':'Ajtó','op:open':'Falnyílás'})[cur]||'Elem'}: koppints a falra, ahová kerül (más típus: válassz a menüből).`,'info');}}}catch(x){}return r;};}
 /* 17:04 „ne csak mellé írja zárójelbe, hanem alkalmazza”: a méretmező mellett eddig egyetlen gomb volt, a „📏 mért” – ez a beírt értéket csak MÉRT ÉRTÉKKÉNT
    jegyezte fel (zárójelben a méret mellett), a rajz nem mozdult. Tableten ez tűnt az alkalmazás gombjának.
@@ -10607,6 +10607,31 @@ function wStubInfo(L,S){try{if(!S||wLen(S)>1.2)return null;const E=[[S.x1,S.y1],
     const cd=X=>{const B=wBody(X),ax=X.x1+B.n[0]*B.c,ay=X.y1+B.n[1]*B.c,dx=X.x2-X.x1,dy=X.y2-X.y1,l2=dx*dx+dy*dy||1e-9,t=((w[0]-ax)*dx+(w[1]-ay)*dy)/l2,tc=Math.max(0,Math.min(1,t));return {t,d:Math.hypot(ax+tc*dx-w[0],ay+tc*dy-w[1])-B.h};};
     const hit=L.walls.filter(X=>BT.sel.includes(X.id)&&wStubInfo(L,X)).find(X=>{const c=cd(X);return c.t>0.02&&c.t<=1.05&&c.d<=14/BV.k;});
     if(hit&&wStubInfo(L,hit)){BT.sel=[hit.id];bldDraw();try{bldProps();}catch(x){}BT.msgKeep=Date.now()+5000;stMsg(`Kiugró falcsonk kijelölve (${uFmt(wLen(hit))} ${uDef()}) – Törlés: csak a kiugrás tűnik el, a fal többi része marad.`,'info');}}catch(x){}},120);},true);})();
+/* ===== 18:51 HASZNÁLHATÓSÁG: tableten / telefonon az üres területen EGY UJJAL (vagy ceruzával) húzva a NÉZET MOZDUL (pásztázás), ahogy minden
+   térképes / rajzos alkalmazásban; keretes kijelölés: tartsd az ujjad ~0,45 s-ig egy helyben, majd húzd. Rövid koppintás üres helyre: kijelölés törlése.
+   A kijelölés pásztázás közben megmarad. ===== */
+(function(){let selB=null;
+  addEventListener('pointerdown',e=>{try{if(typeof MOB!=='undefined'&&MOB.on&&(e.pointerType==='touch'||e.pointerType==='pen')&&e.target&&e.target.closest&&e.target.closest('#bSvg'))selB=(BT.sel||[]).slice();}catch(x){}},true);
+  addEventListener('pointerdown',e=>{try{if(typeof MOB==='undefined'||!MOB.on||!(e.pointerType==='touch'||e.pointerType==='pen')||BT.tool!=='sel'||!BT.box||BT.drag)return;
+    const w=BT.box.a;BT.box=null;BT.sel=selB||[];BT.drag={pan:true,sx:e.clientX,sy:e.clientY,vx:BV.x,vy:BV.y};
+    const M=BT._mp={sx:e.clientX,sy:e.clientY,w,moved:false,id:e.pointerId,sel0:(selB||[]).slice()};
+    M.tm=setTimeout(()=>{if(BT._mp!==M||M.moved)return;BT.drag=null;BT.box={a:w,b:w};M.box=true;try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}BT.msgKeep=Date.now()+3000;stMsg('Keretes kijelölés: húzd az ujjad – balról jobbra: a teljesen bent lévők, jobbról balra: amit érint.','info');bldDraw();},450);
+    bldDraw();}catch(x){}},false);
+  addEventListener('pointermove',e=>{const M=BT._mp;if(!M||M.moved||M.box)return;if(Math.hypot(e.clientX-M.sx,e.clientY-M.sy)>8){M.moved=true;clearTimeout(M.tm);}},true);
+  const end=e=>{const M=BT._mp;if(!M)return;clearTimeout(M.tm);BT._mp=null;if(!M.moved&&!M.box){setTimeout(()=>{try{BT.sel=[];bldDraw();try{bldProps();}catch(x){}}catch(x){}},0);}else if(M.moved){setTimeout(()=>{try{bldDraw();}catch(x){}},0);}};
+  addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);})();
+/* 18:51 zsúfoltság: a helyiségméretek kirajzolása után a helyiségnév / födémmező / BM feliratok újra kitérnek (eddig a méretek rájuk kerültek) */
+{const f0=rmDimSvg;rmDimSvg=function(){const r=f0.apply(this,arguments);try{if(document.getElementById('rmDimG')&&typeof roomLblDeclutter==='function')roomLblDeclutter();}catch(x){}return r;};}
+
+/* 18:51 zsúfoltság: a helyiségméret, ha teherirány-jelet / födémfeliratot / helyiségnevet / más méretet takarna, a helyiség túloldalára kerül */
+{const f0=rmDimSvg;rmDimSvg=function(){const r=f0.apply(this,arguments);try{const sv=$('bSvg'),G=sv&&sv.querySelector('#rmDimG');if(!G)return r;
+  const obs=[...sv.querySelectorAll('text[data-sdir],line[data-sdir],path[data-sdir],polygon[data-sdir],g[data-lbl] text,text[data-idim],rect[data-idim],text[data-bm],rect[data-bm]')].filter(e=>!G.contains(e)).map(e=>e.getBoundingClientRect()).filter(q=>q.width>0);
+  const hit=a=>obs.some(o=>!(a.right<o.left||a.left>o.right||a.bottom<o.top||a.top>o.bottom));
+  G.querySelectorAll('g.rmdg').forEach(g=>{const R=g.querySelector('rect');if(!R)return;if(!hit(R.getBoundingClientRect()))return;const [ax,ay]=(g.dataset.alt||'0,0').split(',').map(Number);g.setAttribute('transform',`translate(${ax},${ay})`);
+    if(hit(R.getBoundingClientRect()))g.removeAttribute('transform');});}catch(x){}return r;};}
+/* 18:51 falrajzolás: az első szakasz után az üzenet eddig azt mondta „koppints a fal kezdőpontjára”, pedig a rajzolás LÁNCBAN folytatódik
+   a lerakott fal végpontjától. Most: „Fal lerakva – a lánc folytatódik: koppints a következő sarokpontra · Kész: a lánc lezárása”. */
+{const f0=stMsg;stMsg=function(t,k){try{if(typeof t==='string'&&/^Fal létrehozva\. Következő:/.test(t)&&BT.tool==='wall'&&BT.draw){const L=bldLvl();t=`Fal lerakva (${L.walls.length} szakasz). A lánc folytatódik: koppints a következő sarokpontra – vagy a kezdőpontra a körbezáráshoz. Kész: a lánc befejezése.`;}}catch(x){}return f0.call(this,t,k);};}
 </script>
 </body>
 </html>
