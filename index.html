@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1410';window.APP_BUILD='2026-12-20 12:42';
+window.APP_VER='v1419';window.APP_BUILD='2026-12-20 14:16';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -8947,7 +8947,7 @@ function mobTouch(sv){const W=(x,y)=>{const r=sv.getBoundingClientRect();return 
       const [a,b]=[...MOB.ptr.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;MOB.pinch={d0:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),k0:BV.k,w0:W(mx,my)};MOB.ptr.forEach((v,id)=>MOB.swallow.add(id));return;}
     if(BT.tool==='pan'){MOB.pinch={d0:0,k0:BV.k,w0:W(e.clientX,e.clientY),one:true};MOB.swallow.add(e.pointerId);return;}
     const tg=e.target,P={id:e.pointerId,tg,down:clone(e,'pointerdown'),x:e.clientX,y:e.clientY,sent:false,moves:[]};MOB.pend=P;P.tm=setTimeout(flush,90);
-    lpClear();MOB.lp={x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(()=>{const L=MOB.lp;if(!L)return;MOB.lp=null;flush();BT.drag=null;BT._dblPend=null;MOB.swallow.add(L.id);try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}
+    lpClear();if(e.pointerType!=='pen')MOB.lp={x:e.clientX,y:e.clientY,id:e.pointerId,tm:setTimeout(()=>{const L=MOB.lp;if(!L)return;MOB.lp=null;flush();BT.drag=null;BT._dblPend=null;MOB.swallow.add(L.id);try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}
       const t2=document.elementFromPoint(L.x,L.y)||sv;MOB.noClick=Date.now()+700;t2.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:L.x,clientY:L.y,button:2}));mobCtxClamp();},560)};},true);
   window.addEventListener('pointermove',e=>{if(e._mob||!mobTL(e)||!MOB.ptr.has(e.pointerId))return;const p=MOB.ptr.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY;}
     if(MOB.pinch){e.stopImmediatePropagation();e.preventDefault();const Z=MOB.pinch,r=sv.getBoundingClientRect();let mx,my,k=Z.k0;
@@ -10497,6 +10497,45 @@ addEventListener('pointercancel',()=>{if(BT._allPend){BT._allPend=false;setTimeo
 /* élő húzás közben a helyiségfelismerés (bldRooms) az utolsó eredményt adja (képkockánként nem számol újra); a húzás végén újraszámol */
 {const f0=bldRooms,C=new Map();bldRooms=function(L,bear){const live=!!(BT.drag&&(BT.drag.live||BT.drag.move||BT.drag.node)&&BT.drag.moved!==false);const k=(L&&L.id)+'|'+(bear?1:0);
   if(live&&C.has(k))return C.get(k);const r=f0.apply(this,arguments);C.set(k,r);return r;};}
+/* ===== 13:04 tablet: (1) fogópontok – vékony gyűrű, átlátszó belső (a fal és a falcsatlakozás látszik), nagy érintési felület marad;
+   (2) a felső szerkesztő paletta tableten EGY sorban, kisebb, kétsoros feliratú gombokkal (kb. fele akkora magasság, kevesebbet takar);
+   (3) ceruzával hosszan nyomva NEM nyílik helyi menü (a Menü gomb / ujjal hosszú nyomás továbbra is) ===== */
+(function(){const st=document.createElement('style');st.textContent=
+ 'html body.bfs #bSvg circle.bhd:not([data-h=lmid]){r:12px;fill:rgba(255,255,255,.01)!important;stroke-width:2.5px}'+
+ 'html body.bfs #bSvg rect.bhd{fill:rgba(255,255,255,.01)!important}'+
+ '@media (min-width:600px){html body.bfs #bPet.mobdock{flex-wrap:nowrap!important;gap:2px!important;padding:3px 4px!important}'+
+ 'html body.bfs #bPet.mobdock button{flex:1 1 0!important;min-width:0!important;max-width:86px!important;width:auto!important;white-space:normal!important;font-size:10.5px!important;line-height:1.15!important;padding:2px 2px!important;min-height:42px!important;overflow:hidden!important}'+
+ 'html body.bfs #bPet.mobdock button *{white-space:normal!important}}';document.head.appendChild(st);})();
+addEventListener('pointerdown',e=>{if(e.pointerType==='pen'&&!e._mob&&typeof MOB!=='undefined'){MOB._penLp=true;}},true);
+addEventListener('pointerup',e=>{if(e.pointerType==='pen'&&!e._mob&&typeof MOB!=='undefined'){setTimeout(()=>{MOB._penLp=false;},50);}},true);
+addEventListener('contextmenu',e=>{if(typeof MOB!=='undefined'&&(MOB._penLp||(MOB.penAct&&Date.now()-MOB.penAct<600))&&e.target&&e.target.closest&&e.target.closest('#bSvg')){e.preventDefault();e.stopImmediatePropagation();}},true);
+/* ===== 13:07 HELYISÉGEK BELSŐ MÉRETEI szerkeszthetően: minden helyiségben szélesség (felül) és mélység (bal oldalt) a falak belső síkjai között;
+   koppintásra / kattintásra átírható (a külső méretláncokkal azonos módon: a szabad oldali fal mozdul) ===== */
+function rmDimSvg(){try{const sv=$('bSvg');if(!sv||!BLD)return;let g=sv.querySelector('#rmDimG');if(g)g.remove();
+  if(!['sel','wall'].includes(BT.tool)||BT.drag||BT.xop||BT.draw||(BT.sel&&BT.sel.length)||!layVis('d'))return;const L=bldLvl();let R=[];try{R=bldRooms(L)||[];}catch(x){return;}
+  g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='rmDimG';let h='';const u=uDef(),k=BV.k;
+  R.forEach(r=>{const P=r.pts||[];if(P.length<3)return;const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const W=x1-x0,H=y1-y0;if(W*k<130||H*k<100)return;
+    const lab=(ax,a0,b0,cx,cy)=>{const t=uFmt(b0-a0),w=Math.max(30,t.length*7.6+10);return `<g class="rmd"><rect x="${cx-w/2}" y="${cy-10}" width="${w}" height="20" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.2" data-xd="${ax}:${a0.toFixed(4)}:${b0.toFixed(4)}" style="cursor:text"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8" data-xd="${ax}:${a0.toFixed(4)}:${b0.toFixed(4)}" style="cursor:text">${t}</text></g>`;};
+    const off=Math.max(Math.min(0.55,H*0.18),34/k),yy=y1-off,a=bdS(x0,yy),b=bdS(x1,yy);
+    h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[a,b].map(q=>`<line x1="${q[0]}" y1="${q[1]-6}" x2="${q[0]}" y2="${q[1]+6}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
+    const m=bdS((x0+x1)/2,yy);h+=lab(0,x0,x1,m[0],m[1]);
+    const offx=Math.max(Math.min(0.55,W*0.18),Math.max(34,uFmt(H).length*3.8+5+24)/k),xx=x0+offx,c=bdS(xx,y0),d=bdS(xx,y1);
+    h+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[c,d].map(q=>`<line x1="${q[0]-6}" y1="${q[1]}" x2="${q[0]+6}" y2="${q[1]}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
+    const n=bdS(xx,(y0+y1)/2);h+=lab(1,y0,y1,n[0],n[1]);});
+  g.innerHTML=h;const root=sv.querySelector('#bRoot')||sv;root.appendChild(g);}catch(x){}}
+{const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);rmDimSvg();return r;};}
+/* méretlánc / helyiségméret átírása után mindig friss visszaigazolás az üzenetsávon */
+{const f0=xdimApply;xdimApply=function(ax,a0,b0,q){const h0=hSnap();const r=f0.apply(this,arguments);try{if(hSnap()!==h0){const m=$('bMsg');if(m&&!/nem állítható|elutasítva|ütköz/.test(m.textContent))stMsg(`Méret beállítva: ${uFmt(q)} ${uDef()} (korábban ${uFmt(b0-a0)}).`,'ok');}}catch(x){}return r;};}
+/* 13:08 „a fal visszaugrik”: a pet Húzás / Másolat / Eltolás a kijelöléskor megérintett pontot veszi referenciának – ha a felhasználó
+   ezután ugyanoda (még egyszer a falra) koppint, eddig nulla elmozdulással lezárult a parancs, a fal „visszaugrott”.
+   Most a referencia közelébe (≤16 px) eső koppintás csak ÚJ referenciapontot ad, és a parancs a célpontra vár. */
+{const f0=xopApply;xopApply=function(X,pTo){try{if(X&&['move','copy','offs'].includes(X.k)&&X.pts&&X.pts.length===1&&pTo&&!X._typed){const q=X.pts[0],dpx=Math.hypot(pTo[0]-q[0],pTo[1]-q[1])*BV.k,L=bldLvl(),ids0=X.k==='offs'?[X.wid]:(BT.sel||[]),wl=L.walls.filter(W=>ids0.includes(W.id)),allW=ids0.length&&wl.length===ids0.length,sd=(W,p)=>{const dx=W.x2-W.x1,dy=W.y2-W.y1,l2=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((p[0]-W.x1)*dx+(p[1]-W.y1)*dy)/l2));return Math.hypot(W.x1+t*dx-p[0],W.y1+t*dy-p[1]);},w0=allW?wl.slice().sort((A,B)=>sd(A,q)-sd(B,q))[0]:null,ids=w0?[w0.id]:[],rp=(window.__xpd&&Date.now()-window.__xpd[2]<1500)?bdW({clientX:window.__xpd[0],clientY:window.__xpd[1]}):pTo,onSel=!X._re&&allW&&L.walls.some(W=>ids.includes(W.id)&&(()=>{const dx=W.x2-W.x1,dy=W.y2-W.y1,l2=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((rp[0]-W.x1)*dx+(rp[1]-W.y1)*dy)/l2));return Math.hypot(W.x1+t*dx-rp[0],W.y1+t*dy-rp[1])<=(W.t||30)/200+Math.min(10/BV.k,0.15);})());
+  if((allW&&!X._re&&dpx<16&&dpx/BV.k<0.3)||onSel){X._re=true;X.pts[0]=pTo.slice();BT.xop=X;BT.msgKeep=Date.now()+5000;const m=$('bMsg');if(m){m.style.color='#1d4ed8';m.textContent=`${({move:'Húzás',copy:'Húzott másolat',offs:'Eltolás'})[X.k]}: referenciapont megvan – most koppints oda, ahová a falat vinni akarod (vagy húzd a falat közvetlenül, vagy írd be a távolságot). Esc: mégse.`;}bldDraw();return;}}}catch(x){}
+  const r=f0.apply(this,arguments);try{if(!BT.xop){const m=$('bMsg');if(m&&/– [12]\/2:|1\/2|2\/2|referenciapont megvan/.test(m.textContent)){BT.msgKeep=0;}if(m&&/– [12]\/2:|1\/2|2\/2|referenciapont megvan/.test(m.textContent)){m.style.color='#15803d';m.textContent=({move:'Húzás kész.',copy:'Másolat kész.',offs:'Eltolás kész.',rot:'Forgatás kész.',mir:'Tükrözés kész.',node:'Csomópont áthelyezve.'})[X&&X.k]||'Kész.';}}}catch(x){}return r;};}
+{const f0=trkApply;trkApply=function(){if(BT.xop)BT.xop._typed=true;try{return f0.apply(this,arguments);}finally{if(BT.xop)BT.xop._typed=false;}};}
+
+addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#bSvg'))window.__xpd=[e.clientX,e.clientY,Date.now()];},true);
 </script>
 </body>
 </html>
