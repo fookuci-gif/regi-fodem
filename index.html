@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1382';window.APP_BUILD='2026-12-20 00:37';
+window.APP_VER='v1386';window.APP_BUILD='2026-12-20 02:12';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -8906,7 +8906,7 @@ function mobBar(){let B=$('mobBar');if(B)return B;B=document.createElement('div'
     mobSync();});
   return B;}
 function mobOpMenu(btn){let m=$('mobOpMenu');if(m){m.remove();return;}m=document.createElement('div');m.id='mobOpMenu';const r=btn.getBoundingClientRect();m.style.left=Math.max(4,Math.min(innerWidth-180,r.left))+'px';
-  m.innerHTML='<button type="button" data-o="op:door">⊓ Ajtó</button><button type="button" data-o="op:window">⊞ Ablak</button><button type="button" data-o="op:open">▭ Falnyílás</button><button type="button" data-o="hole">⊠ Födémáttörés</button><button type="button" data-o="beam">═ Gerenda / áthidaló</button><button type="button" data-o="chim">▩ Kémény</button><button type="button" data-o="dim">↔ Méretvonal</button>';
+  m.innerHTML='<button type="button" data-o="op:door">⊓ Ajtó</button><button type="button" data-o="op:window">⊞ Ablak</button><button type="button" data-o="op:open">▭ Falnyílás</button><button type="button" data-o="hole">⊠ Födémáttörés</button><button type="button" data-o="beam">═ Gerenda / áthidaló</button><button type="button" data-o="chim">▩ Kémény</button><button type="button" data-o="dim">↔ Méretvonal</button><button type="button" data-o="stair">▤ Lépcső</button><button type="button" data-o="kv">⊓ Kiváltó (nyílásban)</button><button type="button" data-o="sec">✂ Metszetvonal</button>';
   document.body.appendChild(m);m.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;m.remove();mobTool(b.dataset.o);};}
 function mobNoKbd(){/* érintőképernyőn ne ugorjon fel magától a billentyűzet (az eszközváltás a vastagság mezőre fókuszál) */setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&MOB.on&&(mobCoarse()||String(LS.get('regiFodem.mobTest',null))==='1'))a.blur();},0);}
 function mobTool(t){const b=document.querySelector(`#bTools [data-tool="${t}"]`);if(b)b.click();else{try{bldTool(t);}catch(x){}}mobSync();mobNoKbd();}
@@ -10411,6 +10411,17 @@ document.addEventListener('click',()=>setTimeout(v3TouchHelp,300),true);
 (function(){const fix=()=>{try{const m=$('bMsg');if(!m||!(typeof MOB!=='undefined'&&(MOB.on||mobCoarse())))return;const t=m.textContent;if(!/[Kk]attint(s|ással)\b/.test(t))return;
   const n=t.replace(/\bkattints\b/g,'koppints').replace(/\bKattints\b/g,'Koppints').replace(/\bkattintással\b/g,'koppintással');if(n!==t&&m.children.length===0)m.textContent=n;}catch(x){}};
   const go=()=>{const m=$('bMsg');if(!m)return setTimeout(go,500);new MutationObserver(fix).observe(m,{childList:true,characterData:true,subtree:true});};go();})();
+
+/* 00:25 tablet: a helyiség-szerkesztő paletta vezérlői ujjnyi méretűek (gombok, mezők ≥ 44 px); a Nyílás menü hosszabb lista → görgethető, a képernyőn belül */
+(function(){const st=document.createElement('style');st.textContent=
+ 'body.bfs #bRmPan button:not(#rmSk *){min-height:44px!important;min-width:44px;font-size:15px!important}body.bfs #bRmPan input:not(#rmSk *),body.bfs #bRmPan select:not(#rmSk *){min-height:44px!important;font-size:16px!important}'+
+ 'html body.bfs #mobOpMenu{max-height:calc(100vh - var(--mbH,64px) - 70px);overflow-y:auto}';document.head.appendChild(st);})();
+/* 00:25: ha egy eszköz induláskor nem ír saját utasítást, az eszközgomb súgója jelenik meg utasításként (pl. Lépcső, Kiváltó) */
+{const f0=bldTool;bldTool=function(t){const m=$('bMsg'),before=m?m.textContent:'';const r=f0.apply(this,arguments);
+  setTimeout(()=>{try{const m2=$('bMsg');if(!(typeof MOB!=='undefined'&&MOB.on)||!['stair','kv','sec','chim','beam','hole','col','insp'].includes(String(t).split(':')[0]))return;if(!m2||m2.textContent!==before||BT.tool!==t||BT.xop)return;const b=document.querySelector(`#bTools [data-tool="${t}"]`);const ti=b&&b.title;
+    if(ti&&!['sel','pan'].includes(String(t).split(':')[0]))stMsg(ti.replace(/^([^:]{2,30}):\s*/,'$1: ')+(/Esc/.test(ti)?'':' · Kész / Esc: befejezés.'),'next');}catch(x){}},80);return r;};}
+/* 00:25 javítás: a lépéssáv csak a zöld „kész” üzenetnél fogja meg a koppintást (elrejtéshez); lépésutasításnál / hibánál átengedi a rajzra (különben a sáv alatti pontot nem lehetett megadni) */
+{const f0=mobStepSync;mobStepSync=function(){const r=f0.apply(this,arguments);try{const b=$('mobStep'),m=$('bMsg');if(b){const okm=m&&/ok|2e7d32/.test(m.style.color||'')&&m.dataset.kind!=='next'&&!(BT.xop||BT.draw);b.style.pointerEvents=okm?'auto':'none';}}catch(x){}return r;};}
 </script>
 </body>
 </html>
