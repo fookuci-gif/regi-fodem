@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1464';window.APP_BUILD='2026-12-20 22:26';
+window.APP_VER='v1471';window.APP_BUILD='2026-12-20 23:32';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10692,6 +10692,36 @@ function lvlChipUI(){try{const bar=document.querySelector('#pg-bld .bstat');if(!
 /* 21:48: nyílás eszköznél kattintás / koppintás előtt a függő (képkockára váró) előnézet-rajzolás is azonnal lefut – terhelt gépen az
    előnézetből számolt helyzet (BT.opPrev) egy képkockával elavult lehetett, és a lerakás elmaradt */
 addEventListener('pointerdown',e=>{try{if(String(BT.tool||'').split(':')[0]==='op'&&BT.rafD&&e.target&&e.target.closest&&e.target.closest('#bSvg')){cancelAnimationFrame(BT.rafD);BT.rafD=0;bldDraw();}}catch(x){}},true);
+/* 22:55 telefon: a felső állapotsor egy sorban – rövidített feliratok (Fóliák: „🗂 24/24 ▴”, lépték: „M 1:155”, mód: szint nélkül, a szintet a szintváltó mutatja) */
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){html body.bfs #pg-bld .bstat{flex-wrap:nowrap!important;overflow:visible;white-space:nowrap;gap:4px}html body.bfs #pg-bld .bstat>*{flex:0 0 auto}html body.bfs #bMode{flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}html body.bfs #bEsLeg{padding:1px 6px!important}html body.bfs #bLayPick,html body.bfs #bLvlChip{margin-left:2px!important}}';document.head.appendChild(st);
+  const ph=()=>innerWidth<600&&document.body.classList.contains('bfs');let busy=false;
+  const fix=()=>{if(busy||!ph())return;busy=true;try{const a=$('bLayPick');if(a){const m=a.textContent.match(/(\d+)\/(\d+)/);const t=m?`🗂 ${m[1]}/${m[2]} ▴`:a.textContent;if(a.textContent!==t)a.textContent=t;}
+    const s=$('bScale');if(s){const m=s.textContent.match(/M 1:[\d ]+/);if(m&&s.textContent!==m[0].trim())s.textContent=m[0].trim();}
+    const g=document.querySelector('#bEsLeg [data-esm=open]');if(g&&g.textContent.trim()!=='▦'){g.textContent='▦';}const d=$('bMode');if(d&&BLD){const n=bldLvl().name;const t=d.textContent.replace(' · '+n,'').replace('réteg: ','');if(t!==d.textContent)d.textContent=t;}}catch(x){}busy=false;};
+  const obs=new MutationObserver(fix);const go=()=>{['bLayPick','bScale','bMode','bEsLeg'].forEach(id=>{const e=$(id);if(e&&!e._phObs){e._phObs=1;obs.observe(e,{childList:true,characterData:true,subtree:true});}});fix();};
+  setInterval(go,1000);addEventListener('resize',go);})();
+/* 22:55 üres épület: tableten / telefonon a rajz közepén „Hogyan kezdjük?” kártya – ⊞ Helyiségekből (ajánlott: belső méretek beírásával),
+   ▬ Falak rajzolása, 📂 Megnyitás. Az első fal / helyiség után, vagy ✕-szel eltűnik. */
+function welcomeUI(){try{let C=$('bWelcome');const empty=BLD&&BLD.levels.every(L=>!(L.walls||[]).length&&!(L.rooms||[]).length)&&typeof MOB!=='undefined'&&MOB.on&&!BT._welHide&&!document.body.classList.contains('bsheet');
+  const rm=$('rmPanel')||document.querySelector('.rmpanel');const busy=BT.draw||(BT.tool==='room'&&rm&&rm.offsetParent);
+  if(!empty||busy){if(C)C.remove();return;}
+  if(!C){C=document.createElement('div');C.id='bWelcome';C.innerHTML=`<div style="font:700 17px system-ui;margin-bottom:4px">Hogyan kezdjük?</div><div style="font-size:13px;color:#475569;margin-bottom:10px">Üres az alaprajz. Válassz:</div>
+    <button type="button" data-w="room" style="background:#1d4ed8;color:#fff">⊞ Helyiségekből <span>– belső méretek beírásával (ajánlott)</span></button>
+    <button type="button" data-w="wall">▬ Falak rajzolása <span>– sarokpontról sarokpontra koppintva</span></button>
+    <button type="button" data-w="open">📂 Meglévő terv megnyitása</button><button type="button" data-w="x" style="background:none;color:#64748b;min-height:34px">✕ Bezárás</button>`;
+    C.style.cssText='position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1900;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0003;padding:16px;width:min(360px,86vw);display:flex;flex-direction:column;gap:8px';
+    C.querySelectorAll('button').forEach(b=>{if(!b.style.background)b.style.background='#f1f5f9';b.style.cssText+=';min-height:48px;border:0;border-radius:10px;font:700 15px system-ui;text-align:left;padding:6px 12px';const sp=b.querySelector('span');if(sp)sp.style.cssText='font-weight:400;font-size:12px;opacity:.85';});
+    C.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;BT._welHide=true;C.remove();
+      if(w==='room'||w==='wall'){const x=document.querySelector(`#mobBar [data-mt=${w}]`);if(x)x.click();}else if(w==='open'){const x=document.querySelector('#mobBar [data-ma=open]');if(x)x.click();}};
+    document.body.appendChild(C);}}catch(x){}}
+{const f0=bldAll;bldAll=function(){const r=f0.apply(this,arguments);try{if(!BT._liteAll)welcomeUI();}catch(x){}return r;};}
+{const f0=mobFs;mobFs=function(on){const r=f0.apply(this,arguments);setTimeout(welcomeUI,50);return r;};}
+document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#mobBar button,#mobAct button')){BT._welHide=true;const C=$('bWelcome');if(C)C.remove();}}catch(x){}},true);
+/* a „Hogyan kezdjük?” kártya nem fogja meg a rajzra szánt koppintást: csak a gombjai koppinthatók, a rajzra koppintás / húzás elrejti */
+(function(){const st=document.createElement('style');st.textContent='#bWelcome{pointer-events:none}#bWelcome button{pointer-events:auto}';document.head.appendChild(st);
+  addEventListener('pointerdown',e=>{try{const C=$('bWelcome');if(C&&!C.contains(e.target)&&e.target.closest&&e.target.closest('#bSvg')){BT._welHide=true;C.remove();}}catch(x){}},true);})();
+/* a kártya eltűnik, ha bármi más eszközt / panelt választanak (nem csak az alsó eszközsorról) */
+{const f0=bldTool;bldTool=function(t){const prev=BT.tool;const r=f0.apply(this,arguments);try{if($('bWelcome')&&t!==prev){BT._welHide=true;$('bWelcome').remove();}}catch(x){}return r;};}
 </script>
 </body>
 </html>
