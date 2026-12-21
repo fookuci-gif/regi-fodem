@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1509';window.APP_BUILD='2026-12-21 19:24';
+window.APP_VER='v1513';window.APP_BUILD='2026-12-21 21:58';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10818,9 +10818,9 @@ function wDupFix(L,geo){try{if(!L||!geo)return 0;let n=0,skip=0;const ch=L.walls
 const CUT={on:false,a:null,b:null,drag:false};
 function cutOverlay(){const sv=$('bSvg');if(!sv)return;let g=sv.querySelector('#cutG');if(!CUT.on||!CUT.a){if(g)g.remove();return;}if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='cutG';sv.appendChild(g);}
   const a=bdS(...CUT.a),b=CUT.b?bdS(...CUT.b):a;g.innerHTML=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 5" pointer-events="none"/><circle cx="${a[0]}" cy="${a[1]}" r="6" fill="#dc2626" pointer-events="none"/>`;}
-function cutApply(a,b){const L=bldLvl(),dx=b[0]-a[0],dy=b[1]-a[1];if(Math.hypot(dx,dy)<0.05)return 0;const hits=[];
+function cutApply(a,b){CUT._t0=(CUT._t0||0)+1;const L=bldLvl(),dx=b[0]-a[0],dy=b[1]-a[1];if(Math.hypot(dx,dy)<0.05)return 0;const hits=[];
   L.walls.forEach(W=>{if(lockedWallSet&&lockedWallSet(L).has(W.id))return;const ex=W.x2-W.x1,ey=W.y2-W.y1,den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return;
-    const t=((W.x1-a[0])*ey-(W.y1-a[1])*ex)/den,u=((W.x1-a[0])*dy-(W.y1-a[1])*dx)/den;if(t<0||t>1||u<=0||u>=1)return;const s=u*wLen(W);if(s<0.05||s>wLen(W)-0.05)return;hits.push([W,s]);});
+    const t=((W.x1-a[0])*ey-(W.y1-a[1])*ex)/den,u=((W.x1-a[0])*dy-(W.y1-a[1])*dx)/den;if(t<0||t>1||u<=0||u>=1)return;const s=u*wLen(W);if(s<0.05||s>wLen(W)-0.05)return;if(!CUT._opSkip||CUT._opSkip.t!==CUT._t0){CUT._opSkip=[];CUT._opSkip.t=CUT._t0;}const opIn=L.ops.find(op=>op.wid===W.id&&s>op.d+0.02&&s<op.d+op.wd-0.02);if(opIn){CUT._opSkip.push(W.id);return;}hits.push([W,s]);});
   if(!hits.length)return 0;bPush();hits.forEach(([W,s])=>{try{splitWall(W,s);}catch(x){}});bldAll();return hits.length;}
 function cutMode(on){CUT.on=on;CUT.a=CUT.b=null;document.body.classList.toggle('cutmode',on);if(on){BT.sel=[];try{bldTool('sel');}catch(x){}bldAll();BT.msgKeep=Date.now()+60000;stMsg('✂ Vágás: húzz egy vonalat KERESZTÜL a falon (vagy koppints a fal két oldalán) – a fal ott két külön darabra válik. Kilépés: ✂ gomb / Kész.','info');}
   else{BT.msgKeep=0;stMsg('Vágás vége.','ok');}cutOverlay();const b=$('mobCutBtn');if(b)b.classList.toggle('on',on);}
@@ -10828,7 +10828,7 @@ function cutMode(on){CUT.on=on;CUT.a=CUT.b=null;document.body.classList.toggle('
   const dn=e=>{if(!CUT.on||!inSvg(e))return;e.preventDefault();e.stopImmediatePropagation();const w=bdW(e);if(CUT.a&&!CUT.drag&&CUT.b==null){CUT.b=w;}else{CUT.a=w;CUT.b=null;}CUT.drag=true;CUT.sx=e.clientX;CUT.sy=e.clientY;CUT.mv=false;cutOverlay();};
   const mv=e=>{if(!CUT.on||!CUT.drag||!CUT.a)return;if(Math.hypot(e.clientX-CUT.sx,e.clientY-CUT.sy)>8){CUT.mv=true;CUT.b=bdW(e);cutOverlay();}if(inSvg(e)){e.preventDefault();e.stopImmediatePropagation();}};
   const up=e=>{if(!CUT.on||!CUT.drag)return;CUT.drag=false;if(inSvg(e)){e.preventDefault();e.stopImmediatePropagation();}if(CUT.b&&(CUT.mv||CUT.b)){const a=CUT.a,b=CUT.b;if(!CUT.mv&&Math.hypot(e.clientX-CUT.sx,e.clientY-CUT.sy)<=8&&b===CUT.b&&CUT._first){}
-      const n=cutApply(a,b);CUT.a=CUT.b=null;cutOverlay();BT.msgKeep=Date.now()+5000;stMsg(n?`✂ ${n} fal kettévágva – most két külön darab. Újabb vágás: húzz még egy vonalat; kilépés: ✂ / Kész.`:'✂ A vonal nem keresztezett falat – húzd keresztül a falon.',n?'ok':'warn');}
+      const n=cutApply(a,b);CUT.a=CUT.b=null;cutOverlay();BT.msgKeep=Date.now()+5000;{const sk=(CUT._opSkip||[]).length,skT=sk?` ${sk} falat nem vágtam el, mert ott ajtó / ablak van – vágj a nyílás mellett.`:'';stMsg(n?`✂ ${n} fal kettévágva – most két külön darab.${skT} Újabb vágás: húzz még egy vonalat; kilépés: ✂ / Kész.`:(sk?'✂ Itt nem vágtam: a vonal ajtón / ablakon menne át. Vágj a nyílás mellett.':'✂ A vonal nem keresztezett falat – húzd keresztül a falon.'),n&&!sk?'ok':'warn')};}
     else{BT.msgKeep=Date.now()+5000;stMsg('✂ Első pont megvan – koppints a fal túloldalán (vagy húzz vonalat keresztül a falon).','info');}};
   ['pointerdown'].forEach(t=>addEventListener(t,dn,true));addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);
   addEventListener('click',e=>{if(CUT.on&&inSvg(e)){e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -10862,10 +10862,19 @@ setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on)return;const A=$('mobA
 {const f0=wChain;wChain=function(L,W,loose){const C=f0.apply(this,arguments);try{const K=(L&&L.cuts)||[];if(!K.length||C.length<2)return C;const same=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<2e-3,isCut=p=>K.some(k=>same(k,p));
   const out=[W],q=[W];while(q.length){const X=q.shift();[[X.x1,X.y1],[X.x2,X.y2]].forEach(p=>{if(isCut(p))return;C.forEach(Y=>{if(out.includes(Y))return;if(same([Y.x1,Y.y1],p)||same([Y.x2,Y.y2],p)){out.push(Y);q.push(Y);}});});}return out;}catch(x){return C;}};}
 {const f0=splitWall;cutApply=(function(orig){return function(a,b){const L=bldLvl(),n0=new Set(L.walls.map(w=>w.id));const r=orig.apply(this,arguments);try{if(r){L.cuts=L.cuts||[];L.walls.filter(w=>!n0.has(w.id)).forEach(N=>{const p=[N.x1,N.y1];if(!L.cuts.some(k=>Math.hypot(k[0]-p[0],k[1]-p[1])<2e-3))L.cuts.push(p.map(v=>+v.toFixed(4)));
-  L.walls.forEach(w=>{if(w.lk2===N.id&&Math.hypot(w.x2-p[0],w.y2-p[1])<2e-3)delete w.lk2;if(w.lk1===N.id&&Math.hypot(w.x1-p[0],w.y1-p[1])<2e-3)delete w.lk1;});if(N.lk1&&Math.hypot(N.x1-p[0],N.y1-p[1])<2e-3)delete N.lk1;});bldAll();}}catch(x){}return r;};})(cutApply);}
+  L.walls.forEach(w=>{if(w.lk2===N.id&&Math.hypot(w.x2-p[0],w.y2-p[1])<2e-3)delete w.lk2;if(w.lk1===N.id&&Math.hypot(w.x1-p[0],w.y1-p[1])<2e-3)delete w.lk1;});if(N.lk1&&Math.hypot(N.x1-p[0],N.y1-p[1])<2e-3)delete N.lk1;
+  /* 21:53: ugyanaz a jelölés, mint a „✂ Kettévágás itt” paletta-gombnál (törés: brkS / brkE) → mentésben, visszavonásban, láncban egységes */
+  N.brkS=true;const uN=wU(N);L.walls.forEach(w=>{if(w===N)return;const u=wU(w);if(Math.abs(u[0]*uN[1]-u[1]*uN[0])>1e-3)return;if(Math.hypot(w.x2-p[0],w.y2-p[1])<2e-3)w.brkE=true;else if(Math.hypot(w.x1-p[0],w.y1-p[1])<2e-3)w.brkS=true;});});bldAll();}}catch(x){}return r;};})(cutApply);}
 {const f0=mergeWalls;mergeWalls=function(A,B){const pts=[[A.x1,A.y1],[A.x2,A.y2]].filter(p=>[[B.x1,B.y1],[B.x2,B.y2]].some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<2e-3));const r=f0.apply(this,arguments);try{const L=bldLvl();if(r&&L.cuts&&pts.length)L.cuts=L.cuts.filter(k=>!pts.some(p=>Math.hypot(k[0]-p[0],k[1]-p[1])<2e-3));}catch(x){}return r;};}
 
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mobBar [data-ma=more]'))setTimeout(()=>{try{selChips();}catch(x){}},0);},true);
+/* 21:53 – a vágási pontok (L.cuts) a visszavonás / ismétlés pillanatképébe is bekerülnek */
+{const f0=hSnap;hSnap=function(){const s=f0.apply(this,arguments);try{if(!s||s[s.length-1]!==']')return s;const C=BLD.levels.map(l=>(l.cuts||[]));return s.slice(0,-1)+',{"__cuts":'+JSON.stringify(C)+'}]';}catch(x){return s;}};}
+{const f0=hApply;hApply=function(s){const r=f0.apply(this,arguments);try{const w=JSON.parse(s),c=w.find(x=>x&&x.__cuts);BLD.levels.forEach((l,i)=>{const k=c&&c.__cuts[i];if(k&&k.length)l.cuts=JSON.parse(JSON.stringify(k));else delete l.cuts;});}catch(x){}return r;};}
+/* 21:53 – tableten / telefonon a megnyitott vagy visszaállított projekt Kijelölés eszközzel indul (nem Fal rajzolással, ami az első koppintásra falat kezdene) */
+function mobOpenSel(){try{if(typeof MOB==='undefined'||!MOB.on||!BLD)return;const L=bldLvl();if(L&&L.walls&&L.walls.length&&BT.tool!=='sel'&&!BT.draw){if(typeof mobTool==='function')mobTool('sel');else bldTool('sel');}}catch(x){}}
+{const f0=pfLoadText;pfLoadText=function(){const r=f0.apply(this,arguments);if(r)setTimeout(mobOpenSel,0);return r;};}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='bPfRec')setTimeout(mobOpenSel,0);});
 </script>
 </body>
 </html>
