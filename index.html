@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1477';window.APP_BUILD='2026-12-21 00:41';
+window.APP_VER='v1481';window.APP_BUILD='2026-12-21 01:06';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10730,17 +10730,30 @@ document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest(
 /* 23:59 zsúfoltság: a külső méretláncok rövid szakaszainak feliratai (pl. 19,0 – falvastagság-különbség) kis nagyításon egymásra kerültek („1919,0”).
    Rajzolás után az egymást átfedő láncfeliratok közül a következő a lánc vonalától kifelé tolódik (váltakozva), így mind olvasható és koppintható marad. */
 function xdDeclutter(){try{const sv=$('bSvg');if(!sv)return;const T=[...sv.querySelectorAll('text[data-xd]')].filter(t=>!t.closest('#rmDimG'));if(T.length<2)return;
-  T.forEach(t=>{if(t.dataset.t0==null)t.dataset.t0=t.getAttribute('transform')||'';else t.setAttribute('transform',t.dataset.t0);});
+  T.forEach(t=>{if(t._xdHid){t.style.display='';t._xdHid=0;}if(t.dataset.t0==null)t.dataset.t0=t.getAttribute('transform')||'';else t.setAttribute('transform',t.dataset.t0);});
   const it=T.map(t=>{const r=t.getBoundingClientRect(),vert=r.height>r.width*1.3;return {t,r,vert,key:vert?Math.round(r.left/6):Math.round(r.top/6)};});
   const rows={};it.forEach(o=>{const k=(o.vert?'v':'h')+o.key;(rows[k]=rows[k]||[]).push(o);});
   Object.values(rows).forEach(R=>{R.sort((a,b)=>a.vert?a.r.top-b.r.top:a.r.left-b.r.left);let lastEnd=-1e9,lvl=0;
     R.forEach(o=>{const s=o.vert?o.r.top:o.r.left,e=o.vert?o.r.bottom:o.r.right;if(s<lastEnd+2){lvl=lvl?0:1;if(lvl){const d=o.vert?(o.r.width+2):(o.r.height+1),hit=q=>it.some(z=>z!==o&&!(q.right<=z.r.left||q.left>=z.r.right||q.bottom<=z.r.top||q.top>=z.r.bottom));
-      const cand=[-d,d,-1.8*d,1.8*d].map(k=>({k,q:o.vert?{left:o.r.left+k,right:o.r.right+k,top:o.r.top,bottom:o.r.bottom}:{left:o.r.left,right:o.r.right,top:o.r.top+k,bottom:o.r.bottom+k}}));const c=cand.find(c=>!hit(c.q))||cand[0];
+      const cand=[-d,d,-1.8*d,1.8*d].map(k=>({k,q:o.vert?{left:o.r.left+k,right:o.r.right+k,top:o.r.top,bottom:o.r.bottom}:{left:o.r.left,right:o.r.right,top:o.r.top+k,bottom:o.r.bottom+k}}));const c0=cand.find(c=>!hit(c.q)),c=c0||cand[0];if(!c0&&BV.k<=40){o.t.style.display='none';o.t._xdHid=1;return;}
       const tr=o.vert?`translate(${c.k},0)`:`translate(0,${c.k})`;o.t.setAttribute('transform',tr+' '+(o.t.dataset.t0||''));o.r=Object.assign({},c.q,{width:o.r.width,height:o.r.height});}}else lvl=0;lastEnd=Math.max(lastEnd,e);});});}catch(x){}}
 {const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);try{if(!(BT.drag&&BT.drag.moved))xdDeclutter();}catch(x){}return r;};}
 /* 23:59 telefon: a lépésüzenet legfeljebb 2 sor (koppintásra kinyílik), kisebb betű – kevesebbet takar a rajzból */
 (function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){html body.bfs #mobStep{font-size:12px!important;line-height:1.25!important;max-height:3.1em;overflow:hidden;padding-top:3px!important;padding-bottom:3px!important}html body.bfs #mobStep.mstx{max-height:none}}';document.head.appendChild(st);
   document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('#mobStep');if(s&&innerWidth<600)s.classList.toggle('mstx');},true);})();
+/* 00:03 metszet / 3D nézet tableten–telefonon: a nézet felső gombsora nem kerülhet a rögzített állapotsor alá, és a jobb gomboszlop nem takarja a nézet jobb szélét */
+setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on)return;const V=$('bView'),st=document.querySelector('#pg-bld .bstat');if(!V||!st||!V.offsetParent)return;
+  const need=Math.max(0,Math.round(st.getBoundingClientRect().bottom-V.getBoundingClientRect().top+4)),cur=parseFloat(V.style.paddingTop)||0;if(Math.abs(need-cur)>2&&(need>cur||need===0||cur>need+2)){V.style.paddingTop=need+'px';V.style.boxSizing='border-box';}
+  const A=$('mobAct');const pr=A&&getComputedStyle(A).display!=='none'?Math.max(0,Math.round(V.getBoundingClientRect().right-A.getBoundingClientRect().left+4)):0;if(Math.abs((parseFloat(V.style.paddingRight)||0)-pr)>2)V.style.paddingRight=pr+'px';}catch(x){}},400);
+/* 00:03 telefon: a 3D / metszet nézet beállító sora összecsukva (csak cím, Bezárás + „⚙ Beállítások ▾”), így a nézetnek jut a hely */
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){html body.bfs #bView .bvbar.bvcol>*:not(:nth-child(-n+2)):not(.bvTog){display:none!important}html body.bfs #bView .bvTog{min-height:34px}}';document.head.appendChild(st);
+  setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on||innerWidth>=600)return;document.querySelectorAll('#bView .bvbar').forEach(b=>{if(b.querySelector('.bvTog'))return;if(b.children.length<4)return;b.classList.add('bvcol');const t=document.createElement('button');t.type='button';t.className='bvTog';t.textContent='⚙ Beállítások ▾';
+    t.onclick=()=>{b.classList.toggle('bvcol');t.textContent=b.classList.contains('bvcol')?'⚙ Beállítások ▾':'⚙ Beállítások ▴';};b.insertBefore(t,b.children[2]||null);});}catch(x){}},400);})();
+/* kis nagyításon (≤ 40 px/m) a maradék, egymást fedő láncfelirat-párokból a rövidebb szakaszé rejtve (nagyításkor újra látszik) */
+{const f0=xdDeclutter;xdDeclutter=function(){const r=f0.apply(this,arguments);try{if(BV.k>40)return r;const sv=$('bSvg');const T=[...sv.querySelectorAll('text[data-xd]')].filter(t=>!t.closest('#rmDimG')&&t.style.display!=='none');
+  const L=t=>{const q=(t.dataset.xd||'').split(':').map(Number);return Math.abs((q[2]||0)-(q[1]||0));};
+  for(let i=0;i<T.length;i++){if(T[i].style.display==='none')continue;const a=T[i].getBoundingClientRect();for(let j=i+1;j<T.length;j++){if(T[j].style.display==='none')continue;const c=T[j].getBoundingClientRect();
+    if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>3&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>3){const h=L(T[i])<=L(T[j])?T[i]:T[j];h.style.display='none';h._xdHid=1;if(h===T[i])break;}}}}catch(x){}return r;};}
 </script>
 </body>
 </html>
