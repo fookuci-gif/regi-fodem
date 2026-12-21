@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1508';window.APP_BUILD='2026-12-21 17:28';
+window.APP_VER='v1509';window.APP_BUILD='2026-12-21 19:24';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10837,7 +10837,8 @@ function cutMode(on){CUT.on=on;CUT.a=CUT.b=null;document.body.classList.toggle('
 {const f0=bldDraw;bldDraw=function(){const r=f0.apply(this,arguments);try{if(CUT.on)cutOverlay();}catch(x){}return r;};}
 /* többes kijelölés */
 const MULTI={on:false};
-addEventListener('pointerdown',e=>{try{if(!MULTI.on||e._mul||CUT.on||BT.tool!=='sel')return;const t=e.target;if(!t||!t.closest||!t.closest('#bSvg'))return;const di=t.closest('[data-id]');if(!di)return;
+addEventListener('pointerdown',e=>{try{if(!MULTI.on||e._mul||CUT.on||BT.tool!=='sel')return;const t=e.target;if(!t||!t.closest||!t.closest('#bSvg'))return;let di=t.closest('[data-id]');const isG=el=>{const c=(el.getAttribute&&el.getAttribute('class'))||'';return /(^|\s)(bhd|bmhd|petgrip)/.test(c)||!!(el.closest&&el.closest('.bhd,.bmhd,.petgrip,#bPet'));};
+  if(!di||isG(t)){di=null;for(const el of document.elementsFromPoint(e.clientX,e.clientY)){if(!el.closest||!el.closest('#bSvg'))continue;if(isG(el))continue;const d=el.closest('[data-id]');if(d){di=d;break;}}}if(!di)return;
   e.preventDefault();e.stopImmediatePropagation();const id=di.dataset.id;if(BT.sel.includes(id))BT.sel=BT.sel.filter(x=>x!==id);else BT.sel=BT.sel.concat([id]);bldAll();try{bldProps();}catch(x){}selChips();
   BT.msgKeep=Date.now()+4000;stMsg(`Többes kijelölés: ${BT.sel.length} elem kijelölve – koppints további elemekre; kikapcsolás: ☑ Több.`,'info');}catch(x){}},true);
 addEventListener('click',e=>{try{if(MULTI.on&&BT.tool==='sel'&&e.target&&e.target.closest&&e.target.closest('#bSvg [data-id]')){e.preventDefault();e.stopImmediatePropagation();}}catch(x){}},true);
