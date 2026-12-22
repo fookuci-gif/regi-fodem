@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1556';window.APP_BUILD='2026-12-22 17:38';
+window.APP_VER='v1559';window.APP_BUILD='2026-12-22 18:34';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10753,7 +10753,7 @@ setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on)return;const V=$('bVie
 /* kis nagyításon (≤ 40 px/m) a maradék, egymást fedő láncfelirat-párokból a rövidebb szakaszé rejtve (nagyításkor újra látszik) */
 {const f0=xdDeclutter;xdDeclutter=function(){const r=f0.apply(this,arguments);try{if(BV.k>40)return r;const sv=$('bSvg');const T=[...sv.querySelectorAll('text[data-xd]')].filter(t=>!t.closest('#rmDimG')&&t.style.display!=='none');
   const L=t=>{const q=(t.dataset.xd||'').split(':').map(Number);return Math.abs((q[2]||0)-(q[1]||0));};
-  for(let i=0;i<T.length;i++){if(T[i].style.display==='none')continue;const a=T[i].getBoundingClientRect();for(let j=i+1;j<T.length;j++){if(T[j].style.display==='none')continue;const c=T[j].getBoundingClientRect();
+  const RC=T.map(t=>t.getBoundingClientRect());/* 18:27: befoglalók egyszer (eddig a belső ciklusban n²-szer) */for(let i=0;i<T.length;i++){if(T[i].style.display==='none')continue;const a=RC[i];for(let j=i+1;j<T.length;j++){if(T[j].style.display==='none')continue;const c=RC[j];
     if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>3&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>3){const h=L(T[i])<=L(T[j])?T[i]:T[j];h.style.display='none';h._xdHid=1;if(h===T[i])break;}}}}catch(x){}return r;};}
 /* 02:07 3D / metszet nézetben a jobb gomboszlop a nézethez illő: Nagyít / Kicsinyít / Teljes a NÉZETRE hat (eddig az alaprajzot nagyította a háttérben),
    a Kész / Vissza / Újra / Törlés rejtve */
@@ -11017,12 +11017,20 @@ const EJC={map:new Map(),geo:null,chg:null,frame:-1};
 function ejFrame(){const L=bldLvl();const g=new Map();L.walls.forEach(w=>g.set(w.id,[w.x1,w.y1,w.x2,w.y2,w.t,w.ref||'',w.kind||'',w.core||''].join(',')));const chg=[];
   if(EJC.geo){g.forEach((v,id)=>{const o=EJC.geo.get(id);if(o!==v){const a=v.split(',').map(Number);chg.push([a[0],a[1],a[2],a[3]]);if(o){const b=o.split(',').map(Number);chg.push([b[0],b[1],b[2],b[3]]);}}});EJC.geo.forEach((o,id)=>{if(!g.has(id)){const b=o.split(',').map(Number);chg.push([b[0],b[1],b[2],b[3]]);}});}
   else EJC.map.clear();EJC.geo=g;EJC.chg=chg;}
-{let fr=0;const f0=bldDraw;bldDraw=function(){if(dragLive()){fr++;EJC.frame=fr;try{ejFrame();}catch(x){EJC.map.clear();EJC.geo=null;}}else{EJC.map.clear();EJC.geo=null;EJC.frame=-1;}return f0.apply(this,arguments);};}
+{let fr=0;const f0=bldDraw;bldDraw=function(){/* 18:27: húzáson kívül is (pl. kijelölésnél a modell nem változik → minden falvég a gyorsítótárból); szintváltáskor ürül */fr++;EJC.frame=fr;try{const lv=BLD&&BLD.cur;if(EJC.lv!==lv){EJC.lv=lv;EJC.map.clear();EJC.geo=null;}ejFrame();if(!dragLive()&&EJC.chg.length>16){EJC.map.clear();}}catch(x){EJC.map.clear();EJC.geo=null;EJC.frame=-1;}return f0.apply(this,arguments);};}
 {const dS=(p,s)=>{const ex=s[2]-s[0],ey=s[3]-s[1],l2=ex*ex+ey*ey||1e-12,t=Math.max(0,Math.min(1,((p[0]-s[0])*ex+(p[1]-s[1])*ey)/l2));return Math.hypot(s[0]+ex*t-p[0],s[1]+ey*t-p[1]);};
  const f0=wEndJ;wEndJ=function(L,W,end,dh){if(EJC.frame<0||!EJC.geo||!W||!W.id)return f0.apply(this,arguments);const p=end===1?[W.x1,W.y1]:[W.x2,W.y2],k=W.id+'|'+end+'|'+dh,gw=EJC.geo.get(W.id),c=EJC.map.get(k);
   if(c&&c.g===gw&&!EJC.chg.some(s=>dS(p,s)<1.0))return c.v?{...c.v,pts:c.v.pts.map(q=>q.slice())}:c.v;
   const v=f0.apply(this,arguments);EJC.map.set(k,{g:gw,v:v?{...v,pts:(v.pts||[]).map(q=>q.slice())}:v});return v;};}
 {const f0=bldDraw;bldDraw=function(){BT._dseq=(BT._dseq||0)+1;return f0.apply(this,arguments);};}
+/* 18:27 – méretszám-rendező (xdDeclutter) eredményének gyorsítótára: ha a nézet, a rajzlap mérete és az összes méretszám (helye, szövege,
+   alap-transzformációja) azonos az előző futáséval (pl. kijelölésnél, ahol csak a kijelölt elem stílusa változik), a korábbi döntések
+   (eltolás / elrejtés) mérés nélkül alkalmazódnak. Bármilyen eltérésnél teljes futás. */
+{const C={sig:null,res:null};const f0=xdDeclutter;
+ const sigOf=T=>{const sv=$('bSvg'),z=svSz(sv);return [BV.x,BV.y,BV.k,z[0],z[1],T.length].join(',')+'|'+T.map(t=>(t.dataset.xd||'')+'@'+t.getAttribute('x')+','+t.getAttribute('y')+'#'+t.textContent+'~'+(t.dataset.t0!=null?t.dataset.t0:(t.getAttribute('transform')||''))).join('|');};
+ xdDeclutter=function(){let T=null,sig=null;try{const sv=$('bSvg');if(!sv)return;T=[...sv.querySelectorAll('text[data-xd]')].filter(t=>!t.closest('#rmDimG'));sig=sigOf(T);
+   if(C.sig===sig&&C.res&&C.res.length===T.length){T.forEach((t,i)=>{const r=C.res[i];if(t.dataset.t0==null)t.dataset.t0=t.getAttribute('transform')||'';if(r.tr!==(t.getAttribute('transform')||''))t.setAttribute('transform',r.tr);if(r.hid){t.style.display='none';t._xdHid=1;}else if(t.style.display==='none'){t.style.display='';t._xdHid=0;}});return;}}catch(x){}
+   const r=f0.apply(this,arguments);try{if(T&&sig){C.sig=sig;C.res=T.map(t=>({tr:t.getAttribute('transform')||'',hid:t.style.display==='none'}));}}catch(x){C.sig=null;}return r;};xdDeclutter.reset=()=>{C.sig=null;C.res=null;};}
 </script>
 </body>
 </html>
