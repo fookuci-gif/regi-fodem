@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1559';window.APP_BUILD='2026-12-22 18:34';
+window.APP_VER='v1562';window.APP_BUILD='2026-12-22 20:20';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11031,6 +11031,17 @@ function ejFrame(){const L=bldLvl();const g=new Map();L.walls.forEach(w=>g.set(w
  xdDeclutter=function(){let T=null,sig=null;try{const sv=$('bSvg');if(!sv)return;T=[...sv.querySelectorAll('text[data-xd]')].filter(t=>!t.closest('#rmDimG'));sig=sigOf(T);
    if(C.sig===sig&&C.res&&C.res.length===T.length){T.forEach((t,i)=>{const r=C.res[i];if(t.dataset.t0==null)t.dataset.t0=t.getAttribute('transform')||'';if(r.tr!==(t.getAttribute('transform')||''))t.setAttribute('transform',r.tr);if(r.hid){t.style.display='none';t._xdHid=1;}else if(t.style.display==='none'){t.style.display='';t._xdHid=0;}});return;}}catch(x){}
    const r=f0.apply(this,arguments);try{if(T&&sig){C.sig=sig;C.res=T.map(t=>({tr:t.getAttribute('transform')||'',hid:t.style.display==='none'}));}}catch(x){C.sig=null;}return r;};xdDeclutter.reset=()=>{C.sig=null;C.res=null;};}
+/* 19:15 – tablet / telefon: a nézetválasztó (Alaprajz / 3D / metszetek) teljes képernyős módban rejtve volt, így a 3D nézet és a
+   meglévő metszetek tableten nem voltak elérhetők (a metszet csak létrehozáskor, 8 s-ig felugró gombbal). A „⋯ Több” menüben most:
+   „🧊 3D nézet”, minden metszethez „✂ A–A metszet”, nézetben „▦ Alaprajz”. */
+document.addEventListener('click',e=>{try{const mb=e.target.closest&&e.target.closest('#mobBar [data-ma=more]');if(!mb)return;const M=$('mobMore');if(!M)return;M.querySelectorAll('[data-vwm]').forEach(x=>x.remove());
+  try{viewsUI();}catch(x){}const V=[...document.querySelectorAll('#bViews [data-vw]')];const mk=(key,ic,txt)=>{const b=document.createElement('button');b.type='button';b.dataset.vwm=key;b.innerHTML=`<b>${ic}</b>${txt}`;M.insertBefore(b,M.firstChild);return b;};
+  const secs=V.filter(v=>v.dataset.vw.startsWith('sec:')&&v.dataset.vw!==BT.view).reverse();secs.forEach(v=>mk(v.dataset.vw,'✂',v.textContent.trim()+' metszet'));
+  if(BT.view!=='3d'&&V.some(v=>v.dataset.vw==='3d'))mk('3d','🧊','3D nézet');if(BT.view)mk('plan','▦','Alaprajz');}catch(x){console.error(x);}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mobMore [data-vwm]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.vwm;try{const M=$('mobMore');M.classList.add('hidden');const mb=document.querySelector('#mobBar [data-ma=more]');if(mb)mb.classList.remove('on');
+  if(k==='plan'){if(typeof mobTool==='function')mobTool('sel');else{const v=document.querySelector('#bViews [data-vw=plan]');if(v)v.click();}return;}const v=[...document.querySelectorAll('#bViews [data-vw]')].find(x=>x.dataset.vw===k);if(v)v.click();}catch(x){console.error(x);}},true);
+/* 19:15: a 8 s-ig felugró „✂ A–A metszet megnyitása” gomb eltűnik, ha a ⋯ Több menü megnyílik vagy bármely nézetet választod (eltakarta a menü alját) */
+document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#mobBar [data-ma=more],#mobMore [data-vwm],#bViews [data-vw]')){const b=$('bSecOpen');if(b)b.remove();}}catch(x){}},true);
 </script>
 </body>
 </html>
