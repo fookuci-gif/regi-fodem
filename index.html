@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1566';window.APP_BUILD='2026-12-22 21:27';
+window.APP_VER='v1573';window.APP_BUILD='2026-12-22 22:38';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11042,6 +11042,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(k==='plan'){if(typeof mobTool==='function')mobTool('sel');else{const v=document.querySelector('#bViews [data-vw=plan]');if(v)v.click();}return;}const v=[...document.querySelectorAll('#bViews [data-vw]')].find(x=>x.dataset.vw===k);if(v)v.click();}catch(x){console.error(x);}},true);
 /* 19:15: a 8 s-ig felugró „✂ A–A metszet megnyitása” gomb eltűnik, ha a ⋯ Több menü megnyílik vagy bármely nézetet választod (eltakarta a menü alját) */
 document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest('#mobBar [data-ma=more],#mobMore [data-vwm],#bViews [data-vw]')){const b=$('bSecOpen');if(b)b.remove();}}catch(x){}},true);
+/* 21:29 – telefon (< 600 px): a számítási lapok (Födémellenőrzés, Anyagok, Áthidaló, Falazat, Alapozás) széles táblázatai és rajzai
+   kilógtak a képernyőről, és az egész oldal vízszintesen elcsúszott (a fejléc, a fülsor is). Most a táblázat saját sávjában görgethető
+   vízszintesen, a rajzok (SVG) a szélességhez igazodnak (méretarányosan kicsinyítve). Az alaprajz-szerkesztő rajzát nem érinti. */
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){[id^=pg-]:not(#pg-bld) table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}[id^=pg-]:not(#pg-bld) svg.nfit{max-width:100%;height:auto}[id^=pg-]:not(#pg-bld) .grid>*{min-width:0}[id^=pg-]:not(#pg-bld) .grid input,[id^=pg-]:not(#pg-bld) .grid select{min-width:0;max-width:100%;box-sizing:border-box}}';document.head.appendChild(st);
+  const fix=()=>{try{if(innerWidth>=600)return;document.querySelectorAll('[id^=pg-]:not(#pg-bld) svg').forEach(s=>{if(s.classList.contains('nfit')||s.closest('svg')!==s)return;if(s.parentElement&&s.parentElement.closest('svg'))return;const w=parseFloat(s.getAttribute('width')),h=parseFloat(s.getAttribute('height'));if(!s.getAttribute('viewBox')){if(!(w>0&&h>0))return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);}s.classList.add('nfit');});}catch(x){}};
+  setInterval(fix,700);addEventListener('resize',fix);})();
+/* 21:29 – telefon: a felső állapotsorban a koordináta-kijelzés („X = 800,0 cm, Y = 200,0 cm”) kitolta a képernyőről a jelmagyarázat (▦)
+   gombját. Most a koordináta zsugorodik (…-tal levágva), a lépték elrejtve, a ▦ mindig látszik a sor jobb szélén. */
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){body.bfs .bstat{display:flex!important;align-items:center;overflow:hidden}body.bfs .bstat>#bCoord{flex:1 1 auto;min-width:0;max-width:calc(100vw - 268px)!important;overflow:hidden!important;text-overflow:ellipsis;white-space:nowrap}body.bfs .bstat>#bScale{display:none!important}body.bfs .bstat>#bEsLeg{flex:0 0 auto;margin-left:auto}body.bfs .bstat>#bLayPick,body.bfs .bstat>#bLvlChip{flex:0 0 auto}}';document.head.appendChild(st);})();
 </script>
 </body>
 </html>
