@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1531';window.APP_BUILD='2026-12-22 11:40';
+window.APP_VER='v1542';window.APP_BUILD='2026-12-22 13:24';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10516,7 +10516,7 @@ function rmDimSvg(){try{const sv=$('bSvg');if(!sv||!BLD)return;let g=sv.querySel
   if(!['sel','wall'].includes(BT.tool)||BT.drag||BT.xop||BT.draw||(BT.sel&&BT.sel.length)||!layVis('d')||sv.querySelector('[data-idim]'))return;const L=bldLvl();let R=[];try{R=bldRooms(L)||[];}catch(x){return;}
   g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='rmDimG';let h='';const u=uDef(),k=BV.k;
   R.forEach(r=>{const P=r.pts||[];if(P.length<3)return;const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const W=x1-x0,H=y1-y0;if(W*k<130||H*k<100)return;
+    const W=x1-x0,H=y1-y0;if(W*k<130||H*k<100){/* 12:52: kis léptéknél (telefon, teljes nézet) tömör, csak olvasható felirat „szélesség × mélység”, ha elfér */const tx=uFmt(W).replace(/,0$/,'')+'×'+uFmt(H).replace(/,0$/,''),tw=tx.length*5.6+8;if(W*k>=tw+2&&H*k>=30){const c=bdS((x0+x1)/2,y1-Math.min(H*0.22,0.9));h+=`<g class="rmdc" pointer-events="none"><rect x="${c[0]-tw/2}" y="${c[1]-7}" width="${tw}" height="14" rx="3" fill="#fff" fill-opacity="0.85"/><text x="${c[0]}" y="${c[1]+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">${tx}</text></g>`;}return;}
     const lab=(ax,a0,b0,cx,cy)=>{const t=uFmt(b0-a0),w=Math.max(30,t.length*7.6+10);return `<g class="rmd"><rect x="${cx-w/2}" y="${cy-10}" width="${w}" height="20" rx="4" fill="#fff" stroke="#1d4ed8" stroke-width="1.2" data-xd="${ax}:${a0.toFixed(4)}:${b0.toFixed(4)}" style="cursor:text"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8" data-xd="${ax}:${a0.toFixed(4)}:${b0.toFixed(4)}" style="cursor:text">${t}</text></g>`;};
     const off=Math.max(Math.min(0.55,H*0.18),34/k),yy=y1-off,a=bdS(x0,yy),b=bdS(x1,yy);
     {const alt=bdS(x0,y0+off)[1]-a[1];h+=`<g class="rmdg" data-alt="0,${alt.toFixed(1)}">`+`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`+[a,b].map(q=>`<line x1="${q[0]}" y1="${q[1]-6}" x2="${q[0]}" y2="${q[1]+6}" stroke="#1d4ed8" stroke-width="1.4" pointer-events="none"/>`).join('');
@@ -10581,7 +10581,7 @@ addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.close
 {const f0=bldOutline;bldOutline=function(L){try{const D=BT.drag;if(D&&(D.moved||D.live||D.offs)&&L){const C=bldOutline._c,hit=C&&C.get(L);if(hit)return hit.v?hit.v.map(p=>p.slice()):null;}}catch(x){}return f0.apply(this,arguments);};}
 /* 17:02 gyorsítás: a feliratok alsó index / tört-formázója (subify) minden DOM-változás után az EGÉSZ oldalt bejárta – húzás / nagyítás / kijelölő keret
    közben képkockánként. Élő művelet alatt elhalasztva, a művelet végén egyszer lefut. */
-{const f0=subify;subify=function(root){try{const busy=(BT.drag&&(BT.drag.moved||BT.drag.live))||(typeof MOB!=='undefined'&&MOB.pinch)||BT.box||(BT.xop&&BT.hover);if(busy&&root===document.body){clearTimeout(BT._subT);BT._subT=setTimeout(()=>{try{f0(document.body);}catch(x){}},250);return;}}catch(x){}return f0.apply(this,arguments);};}
+{const f0=subify;subify=function(root){try{const busy=(BT.drag&&(BT.drag.moved||BT.drag.live))||(typeof dragLive==='function'&&dragLive())||(typeof CUT!=='undefined'&&CUT.on&&BT._ptrDn)||(typeof MOB!=='undefined'&&MOB.pinch)||BT.box||(BT.xop&&BT.hover);if(busy&&root===document.body){clearTimeout(BT._subT);BT._subT=setTimeout(()=>{try{f0(document.body);}catch(x){}},250);return;}}catch(x){}return f0.apply(this,arguments);};}
 /* élő falhúzásnál a könnyített újrarajzolás a LEGKÜLSŐ bldAll-burkolóban is (a később hozzáadott burkolók eddig minden mozdulatnál lefutottak);
    a szakasz-eltolás (idimSet / segOffset) útján is: amíg a mutató lent van és élő falhúzás fut */
 addEventListener('pointerdown',e=>{if(!e._mob||e.pointerType==='mouse')BT._ptrDn=true;},true);addEventListener('pointerup',()=>{BT._ptrDn=false;},true);addEventListener('pointercancel',()=>{BT._ptrDn=false;},true);
@@ -10950,6 +10950,35 @@ function raddCorner(W,p){try{const L=bldLvl(),u=wU(W),ch=(typeof wChain==='funct
 {const f0=raddPanel;raddPanel=function(show){if(show&&RADD.W){RADD.cor=raddCorner(RADD.W,RADD.p);}else if(!show)RADD.cor=null;const r=f0.apply(this,arguments);try{if(show&&RADD.cor)setTimeout(()=>{BT.msgKeep=Date.now()+6000;stMsg('＋ A koppintás az épületsarokhoz közel volt: az új helyiség a sarokhoz igazodik (homlokzattal egy síkban). Szélesség és mélység megadása, majd ✔ Alkalmaz.','ok');},0);}catch(x){}return r;};}
 /* 11:33 – hozzáépítés közben (falra koppintás) ne nyíljon csomópont-paletta (telefonon kis léptéknél a koppintás csomópont közelébe esik, és a paletta eltakarta az ✔ Alkalmaz gombot) */
 {const f0=npalOpen;npalOpen=function(){if(typeof RADD!=='undefined'&&RADD.on)return;return f0.apply(this,arguments);};}
+/* 12:52 – húzás közbeni válaszkészség nagy alaprajzon (51 fal, 4×/6× lassított CPU, profilozva):
+   húzás alatt (ujj / ceruza / egér lenyomva, a húzás elindult) a drága, csak a megjelenést finomító lépések kimaradnak,
+   felengedéskor a teljes újraszámolás és -rajzolás lefut:
+   – helyiségfelismerés (bldRooms): a húzás előtti eredmény marad (a helyiségkitöltés felengedéskor frissül);
+   – feliratrendezők (dclRun, xdDeclutter, roomLblDeclutter): kihagyva (elementsFromPoint / getBoundingClientRect – kényszerített elrendezés);
+   – bldAll: húzás alatt minden húzástípusnál csak rajzolás (eddig csak szakasz-eltolásnál). */
+function dragLive(){try{return !!(BT._ptrDn&&BT.drag&&!BT.drag.pan&&(BT.drag.moved||BT._wEdit));}catch(x){return false;}}
+{const f0=bldRooms;bldRooms=function(L,bear){if(dragLive()){const ck=((L&&L.id)||'_')+(bear?'#b':''),RC=_roomCache[ck];if(RC&&RC.v){BT._liveStale=true;return RC.v;}}return f0.apply(this,arguments);};}
+{const f0=dclRun;dclRun=function(){if(dragLive()){BT._dclPend=true;return;}return f0.apply(this,arguments);};}
+{const f0=xdDeclutter;xdDeclutter=function(){if(dragLive()){BT._liveStale=true;return;}return f0.apply(this,arguments);};}
+{const f0=roomLblDeclutter;roomLblDeclutter=function(){if(dragLive())return;return f0.apply(this,arguments);};}
+{const f0=bldAll;bldAll=function(){if(!BT._liteAll&&dragLive()){BT._allPend=true;try{bldDrawRAF();}catch(x){}return;}return f0.apply(this,arguments);};}
+/* felengedés: ha húzás közben bldAll elmaradt, most fusson le (a meglévő _allPend kezelés mellett biztosítékként) */
+{const fin=(k)=>{try{if(dragLive()){if(k<40)setTimeout(()=>fin(k+1),50);return;}if(BT._allPend){BT._allPend=false;BT._liveStale=false;bldAll();}else if(BT._liveStale){BT._liveStale=false;bldDraw();}}catch(x){}};
+ ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>fin(0),0),true));}
+/* 12:52 – uFmt (méretszám formázás) gyorsítótár: a méretláncok rajzolásakor képkockánként több száz azonos hívás */
+{const f0=uFmt,M=new Map();uFmt=function(v,u){const k=(u||'')+'|'+v;let r=M.get(k);if(r===undefined){r=f0.apply(this,arguments);if(M.size>4000)M.clear();M.set(k,r);}return r;};
+ /* mértékegység-váltáskor ürítjük (uDef más értéket ad) */ let lastU=null;const f1=uFmt;uFmt=function(v,u){const d=(typeof uDef==='function'?uDef():'');if(d!==lastU){lastU=d;M.clear();}return f1.call(this,v,u);};}
+/* 12:52 – húzás közben a külső méretláncok (xd réteg, a rajzolási idő ~40%-a 51 falnál) nem rajzolódnak; felengedéskor visszajönnek */
+{const f0=xdimSvg;xdimSvg=function(){if(dragLive()){BT._liveStale=true;return '';}return f0.apply(this,arguments);};}
+/* 12:52 – tablet / telefon: a fal- és födémtáblázat (bTab) csak akkor épül újra, ha látszik (kijelölésnél a teljes táblázat újraépítése a koppintás idejének ~10%-a volt); láthatóvá váláskor frissül */
+function tabSeen(el){try{if(!el||el.offsetParent===null)return false;const r=el.getBoundingClientRect();if(!r.width||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return false;const x=Math.min(innerWidth-2,Math.max(1,r.left+r.width/2)),y=Math.min(innerHeight-2,Math.max(1,Math.max(r.top,0)+4)),h=document.elementFromPoint(x,y);return !!(h&&el.contains(h));}catch(x){return true;}}
+{const f0=bldTable;bldTable=function(){try{if(typeof MOB!=='undefined'&&MOB.on&&!tabSeen($('bTab'))&&!tabSeen($('bSlabTab'))){BT._tabDirty=true;return;}}catch(x){}BT._tabDirty=false;return f0.apply(this,arguments);};
+ setInterval(()=>{try{if(BT._tabDirty){if(!(typeof MOB!=='undefined'&&MOB.on)||tabSeen($('bTab'))||tabSeen($('bSlabTab'))){BT._tabDirty=false;bldTable();}}}catch(x){}},600);}
+/* 12:52 – feliratrendező (dclRun): a „falra esik-e a felirat” vizsgálat elementsFromPoint helyett geometriai (a fal-sokszögek képernyő-koordinátái futásonként egyszer) – kijelölésnél / nagyításnál a koppintás idejének ~8%-a volt */
+{let WP=null;const f0=dclRun;dclRun=function(){WP=null;try{return f0.apply(this,arguments);}finally{WP=null;}};
+ const build=()=>{WP=[];try{const sv=$('bSvg'),L=bldLvl(),ids=new Set(L.walls.map(w=>w.id));sv.querySelectorAll('polygon[data-id]').forEach(el=>{if(el.style.display==='none'||!ids.has(el.dataset.id))return;const M=el.getScreenCTM();if(!M)return;const P=[];for(let i=0;i<el.points.numberOfItems;i++){const p=el.points.getItem(i);P.push([M.a*p.x+M.c*p.y+M.e,M.b*p.x+M.d*p.y+M.f]);}if(P.length<3)return;let l=1e9,t=1e9,r=-1e9,b=-1e9;P.forEach(q=>{l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1]);});WP.push({P,l,t,r,b});});}catch(x){WP=null;}};
+ const pin=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;};
+ const f1=dclOnWall;dclOnWall=function(a){if(WP===null)build();if(!WP)return f1.apply(this,arguments);const Q=[[(a.l+a.r)/2,(a.t+a.b)/2],[a.l+2,a.t+2],[a.r-2,a.t+2],[a.l+2,a.b-2],[a.r-2,a.b-2]];return Q.some(([x,y])=>WP.some(w=>x>=w.l&&x<=w.r&&y>=w.t&&y<=w.b&&pin(x,y,w.P)));};}
 </script>
 </body>
 </html>
