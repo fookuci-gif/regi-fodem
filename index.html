@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1575';window.APP_BUILD='2026-12-23 00:19';
+window.APP_VER='v1580';window.APP_BUILD='2026-12-23 01:18';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10747,8 +10747,8 @@ setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on)return;const V=$('bVie
   const need=Math.max(0,Math.round(st.getBoundingClientRect().bottom-V.getBoundingClientRect().top+4)),cur=parseFloat(V.style.paddingTop)||0;if(Math.abs(need-cur)>2&&(need>cur||need===0||cur>need+2)){V.style.paddingTop=need+'px';V.style.boxSizing='border-box';}
   const A=$('mobAct');const pr=A&&getComputedStyle(A).display!=='none'?Math.max(0,Math.round(V.getBoundingClientRect().right-A.getBoundingClientRect().left+4)):0;if(Math.abs((parseFloat(V.style.paddingRight)||0)-pr)>2)V.style.paddingRight=pr+'px';}catch(x){}},400);
 /* 00:03 telefon: a 3D / metszet nézet beállító sora összecsukva (csak cím, Bezárás + „⚙ Beállítások ▾”), így a nézetnek jut a hely */
-(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px){html body.bfs #bView .bvbar.bvcol>*:not(:nth-child(-n+2)):not(.bvTog){display:none!important}html body.bfs #bView .bvTog{min-height:34px}}';document.head.appendChild(st);
-  setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on||innerWidth>=600)return;document.querySelectorAll('#bView .bvbar').forEach(b=>{if(b.querySelector('.bvTog'))return;if(b.children.length<4)return;b.classList.add('bvcol');const t=document.createElement('button');t.type='button';t.className='bvTog';t.textContent='⚙ Beállítások ▾';
+(function(){const st=document.createElement('style');st.textContent='@media (max-width:599px),(max-height:599px){html body.bfs #bView .bvbar.bvcol>*:not(:nth-child(-n+2)):not(.bvTog){display:none!important}html body.bfs #bView .bvTog{min-height:34px}}';document.head.appendChild(st);
+  setInterval(()=>{try{if(typeof MOB==='undefined'||!MOB.on||(innerWidth>=600&&innerHeight>=600))return;document.querySelectorAll('#bView .bvbar').forEach(b=>{if(b.querySelector('.bvTog'))return;if(b.children.length<4)return;b.classList.add('bvcol');const t=document.createElement('button');t.type='button';t.className='bvTog';t.textContent='⚙ Beállítások ▾';
     t.onclick=()=>{b.classList.toggle('bvcol');t.textContent=b.classList.contains('bvcol')?'⚙ Beállítások ▾':'⚙ Beállítások ▴';};b.insertBefore(t,b.children[2]||null);});}catch(x){}},400);})();
 /* kis nagyításon (≤ 40 px/m) a maradék, egymást fedő láncfelirat-párokból a rövidebb szakaszé rejtve (nagyításkor újra látszik) */
 {const f0=xdDeclutter;xdDeclutter=function(){const r=f0.apply(this,arguments);try{if(BV.k>40)return r;const sv=$('bSvg');const T=[...sv.querySelectorAll('text[data-xd]')].filter(t=>!t.closest('#rmDimG')&&t.style.display!=='none');
@@ -11060,6 +11060,30 @@ document.addEventListener('click',e=>{try{if(e.target.closest&&e.target.closest(
    a tömör helyiségméretek – nem takarják ki a helyiségneveket; kijelöléskor a kijelölt falak méretei; a „Feliratok” (helyszíni mód) / asztali gép változatlan. */
 function idimTouchLite(){try{return !MOB.on&&mobCoarse()&&innerWidth<1000;}catch(x){return false;}}
 {const f0=idimList;idimList=function(L){const D=f0.apply(this,arguments);try{if(idimTouchLite()&&BT._idimDraw){if(!(BT.sel&&BT.sel.length))return [];const S=new Set(BT.sel),F=D.filter(d=>d&&((d.lo&&S.has(d.lo.id))||(d.hi&&S.has(d.hi.id))));if(F.length)return F;}}catch(x){}return D;};}
+
+/* 00:09 – FEKVŐ TELEFON (alacsony képernyő, < 600 px magas): a jobb gomboszlop (10 gomb, ~530 px) a képernyő tetején és alján kilógott – a „Kész” és a „Vágás” elérhetetlen volt,
+   a felső állapotsor jobb szélét (Jelmagyarázat) takarta. Most két oszlopban, kisebb gombokkal, az állapotsor alatt és az alsó eszközsor fölött. */
+(function(){const st=document.createElement('style');st.textContent='@media (max-height:600px){body.bfs #mobAct{display:grid!important;grid-template-columns:repeat(2,48px);grid-auto-rows:min-content;top:var(--mactop,40px)!important;transform:none!important;gap:4px!important;align-content:start}body.bfs #mobAct button{width:48px!important;min-width:48px!important;min-height:42px!important;padding:2px 1px!important;font-size:9.5px!important}body.bfs #mobAct button b{font-size:17px}body.bfs #mobAct.mini{grid-template-columns:48px}}';document.head.appendChild(st);
+  const fix=()=>{try{if(!document.body.classList.contains('bfs')||innerHeight>=600)return;const s=document.querySelector('.bstat');const t=s&&s.getBoundingClientRect().height?Math.round(s.getBoundingClientRect().bottom)+4:40;document.documentElement.style.setProperty('--mactop',t+'px');}catch(x){}};setInterval(fix,600);addEventListener('resize',fix);})();
+
+/* 00:09 – FEKVŐ TELEFON (alacsony képernyő): a hozzáépítés-panel alul (bottom:96px) a képernyő közepére esett, és a falra koppintás utáni (szintetikus) kattintás
+   rögtön az „✔ Alkalmaz” gombra jutott → 300×300-as helyiség épült beállítás nélkül. Most alacsony képernyőn a panel felül, egy sorban; és a panel megnyílása után
+   400 ms-ig az Alkalmaz / Mégse nem reagál (szellemkattintás-védelem, minden képernyőn). */
+{const f0=raddPanel;raddPanel=function(show){const had=!!$('bAddRm');const r=f0.apply(this,arguments);try{const D=$('bAddRm');if(show&&D){if(!had)D.dataset.t0=Date.now();
+  if(innerHeight<600&&innerWidth>=600&&!D.dataset.low){D.dataset.low=1;D.style.top='38px';D.style.bottom='auto';D.style.flexWrap='nowrap';D.style.padding='6px 10px';D.style.gap='8px';D.style.fontSize='13.5px';D.style.maxWidth='calc(100vw - 130px)';D.style.left='8px';D.style.transform='none';
+    const b=D.querySelector('b');if(b)b.style.display='none';D.querySelectorAll('label').forEach(l=>{l.style.whiteSpace='nowrap';l.firstChild.textContent=l.firstChild.textContent.replace(' (a fal mentén, belső)',' (belső)');});}}}catch(x){}return r;};}
+document.addEventListener('click',e=>{try{const t=e.target&&e.target.closest&&e.target.closest('#raddOk,#raddX');if(!t)return;const D=$('bAddRm');if(D&&D.dataset.t0&&Date.now()-(+D.dataset.t0)<400){e.preventDefault();e.stopImmediatePropagation();}}catch(x){}},true);
+
+/* 00:09 – FEKVŐ TELEFON (alacsony, széles képernyő): (1) az Adatok panel (alsó dokk, 38vh) tartalma ~67 px magas volt – használhatatlan; most bal oldali oszlop a felső
+   paletta / állapotsor alatt, az alsó eszközsorig (a rajz jobb fele látható marad); (2) a „⋯ Több” menü magasabb volt a képernyőnél (a nézetek a felső paletta alá
+   csúsztak, nem voltak koppinthatók) – most két oszlopban, a képernyőn belül, szükség esetén görgethető. */
+(function(){const st=document.createElement('style');st.textContent='@media (max-height:600px) and (min-width:600px){html body.bfs #bPropPal{left:0!important;right:auto!important;width:min(58vw,560px)!important;top:var(--pptop,44px)!important;bottom:calc(var(--mbH,64px) + 2px)!important;max-height:none!important;border-radius:0 12px 12px 0!important;display:flex;flex-direction:column}html body.bfs.kbopen #bPropPal{bottom:var(--kbH,0px)!important}'+
+ 'body.bfs #mobMore:not(.hidden){display:grid!important;grid-template-columns:1fr 1fr;max-height:calc(100vh - var(--mbH,64px) - var(--pptop,44px) - 10px);overflow-y:auto;min-width:340px}body.bfs #mobMore button{min-height:40px!important}}';document.head.appendChild(st);
+  const fix=()=>{try{if(!document.body.classList.contains('bfs')||innerHeight>=600)return;const pm=$('bPet');let t=0;if(pm&&pm.offsetParent!==null&&!pm.classList.contains('hidden')){const r=pm.getBoundingClientRect();if(r.height>0&&r.top<80)t=Math.round(r.bottom)+4;}
+    if(!t){const s=document.querySelector('.bstat');t=s&&s.getBoundingClientRect().height?Math.round(s.getBoundingClientRect().bottom)+4:44;}document.documentElement.style.setProperty('--pptop',t+'px');}catch(x){}};setInterval(fix,500);addEventListener('resize',fix);document.addEventListener('click',()=>setTimeout(fix,30),true);})();
+
+/* 00:09 – a „⋯ Több” menüből 3D / metszet nézetre váltáskor a kijelölés megszűnik (a kijelölés palettája és az Adatok panel nem takarja a nézetet) */
+window.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#mobMore [data-vwm]');if(!b||b.dataset.vwm==='plan')return;if(BT.sel&&BT.sel.length){BT.sel=[];const Q=$('bQe');if(Q)Q.style.display='none';try{bldAll();}catch(x){}}}catch(x){}},true);
 </script>
 </body>
 </html>
