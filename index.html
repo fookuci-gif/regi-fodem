@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1608';window.APP_BUILD='2026-12-23 09:36';
+window.APP_VER='v1612';window.APP_BUILD='2026-12-23 11:55';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11160,7 +11160,7 @@ function selLongOnly(){try{const S=BT.sel||[];if(!S.length)return false;return S
    (felezőpont, merőleges talppont, kivetítés, metszés, falig) kis léptéknél (telefon, ~14 px/m) a koppintástól ~0,85 m-re vitték a célpontot – az elem
    váratlanul „elugrott”. Most érintéses célpontnál ezek csak 7 px-en belül illesztenek (a végpont / sarok / csomópont / falra illesztés marad 12 px);
    az illesztés fajtája megjelenik az üzenetsávon. */
-addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#bSvg'))window.__lpt=[e.pointerType,Date.now()];}catch(x){}},true);
+addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#bSvg')){const dr=window.__lpt&&window.__lpt[2]&&e._mob;window.__lpt=[e.pointerType,Date.now(),dr?1:0];}}catch(x){}},true);
 {const WEAK=/felezőpont|merőleges|kivetítés|metszés|falig|falsík|irány|vonal|igazítás/;const f0=snapPt;snapPt=function(p,from,ex){const r=f0.apply(this,arguments);try{
   if(typeof MOB!=='undefined'&&MOB.on&&BT.xop&&(((BT.xop.k==='move'||BT.xop.k==='copy')&&(BT.xop.pts||[]).length===1)||['rot','mir','offs'].includes(BT.xop.k))&&window.__lpt&&window.__lpt[0]!=='mouse'&&Date.now()-window.__lpt[1]<1500&&r&&r.p){
     const dpx=Math.hypot(r.p[0]-p[0],r.p[1]-p[1])*BV.k,X=BT.xop;let q=null;
@@ -11169,7 +11169,7 @@ addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.c
     /* a mozgatott fal SAJÁT síkjára / tengelyére illesztés (falsík, falon, merőleges) Eltolásnál / Húzásnál értelmetlen – a fal csak a saját vastagságának felével mozdult (−0,6 m helyett −0,19 m) */
     if(!q&&r.typ&&/falsík|falon|merőleges/.test(r.typ)&&['offs','move','copy'].includes(X.k)){const ids=new Set(X.k==='offs'&&X.wid?[X.wid,...(BT.sel||[])]:(BT.sel||[]));const own=bldLvl().walls.some(W=>{if(!ids.has(W.id))return false;const ex=W.x2-W.x1,ey=W.y2-W.y1,l2=ex*ex+ey*ey||1e-9,t=Math.max(0,Math.min(1,((r.p[0]-W.x1)*ex+(r.p[1]-W.y1)*ey)/l2));return Math.hypot(W.x1+ex*t-r.p[0],W.y1+ey*t-r.p[1])<=(+W.t||0)/200+0.01;});if(own)q=[p[0],p[1]];}
     /* irány-illesztés érintésnél: a Forgatás kezdő- / célirányát és a Tükrözés tengelyét 15°-os lépésre kerekíti, ha attól ≤ 4°-ra esik (a pixelre kerekített érintés miatt pl. 89,4° helyett 90°) */
-    const P=X.pts||[];if((X.k==='rot'&&P.length>=1)||(X.k==='mir'&&P.length===1)){const b=P[0],v=q||r.p,dx=v[0]-b[0],dy=v[1]-b[1],L=Math.hypot(dx,dy);if(L*BV.k>12&&!(r.typ&&!q&&/végpont|sarok|csomópont|pillér/.test(r.typ))){const a=Math.atan2(dy,dx),st=Math.PI/12,ar=Math.round(a/st)*st;if(Math.abs(ar-a)<=4*Math.PI/180)q=[b[0]+L*Math.cos(ar),b[1]+L*Math.sin(ar)];}}
+    const P=X.pts||[];if((X.k==='rot'&&P.length>=1)||(X.k==='mir'&&P.length===1)){const b=P[0],v=q||r.p,dx=v[0]-b[0],dy=v[1]-b[1],L=Math.hypot(dx,dy);if(L*BV.k>12&&!(r.typ&&!q&&/végpont|sarok|csomópont|pillér/.test(r.typ))){const a=Math.atan2(dy,dx),st=Math.PI/12,ar=Math.round(a/st)*st;if(Math.abs(ar-a)<=4*Math.PI/180){const Lp=dx*Math.cos(ar)+dy*Math.sin(ar);q=[b[0]+Lp*Math.cos(ar),b[1]+Lp*Math.sin(ar)];}}}
     if(q)return {p:[+q[0].toFixed(4),+q[1].toFixed(4)],typ:q===null?r.typ:''};}}catch(x){}return r;};}
 {const f0=xopApply;xopApply=function(X,pTo){const t=BT.snap;const r=f0.apply(this,arguments);try{if(!BT.xop&&X&&(X.k==='move'||X.k==='copy')&&t){const m=$('bMsg');if(m&&/kész|Kész/.test(m.textContent)&&!/illesztve/.test(m.textContent))m.textContent+=` (célpont illesztve: ${t})`;}}catch(x){}return r;};}
 
@@ -11177,6 +11177,23 @@ addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.c
    ponthoz (a tengelyre vetítve) képest számít – eddig a célpont és a fal közepe közti tengely menti eltérés (> 0,5 m) „szándékos oldalirányú” mozgásnak számított:
    a fal a tengelye mentén is elcsúszott (csatlakozásai elszakadtak), a másolat töredékekre esett. */
 {const f0=xopXf;xopXf=function(X,pTo){try{if(X&&(X.k==='move'||X.k==='copy')&&X._tp&&!X._re&&X.pts&&X.pts.length===1&&pTo&&X._pk==='walls'){const P=X.pts[0];return f0.call(this,X,[P[0]+pTo[0]-X._tp[0],P[1]+pTo[1]-X._tp[1]]);}}catch(x){}return f0.apply(this,arguments);};}
+
+/* 09:46 – RAJZOLÓ ESZKÖZÖK érintéssel (fal, gerenda, méretvonal, lépcső, födém, áttörés, kiváltó, metszetvonal, szerkesztővonal, pillér, kémény): a gyenge illesztések
+   (felezőpont, merőleges / falsík, kivetítés, követés) a koppintástól legfeljebb 7 px-re vihetik a pontot – telefonon eddig 0,3–0,75 m-re (pl. a gerenda mindkét vége a
+   falsíkra ugrott 0,6 m-rel, a méretvonal első pontja egy 0,7 m-re lévő felezőpontra); a végpont / sarok / csomópont / falra illesztés marad (12 px).
+   A második (és további) pont iránya 15°-os lépésre kerekedik, ha attól ≤ 4°-ra esik. Egérrel változatlan. */
+{const WEAK=/felezőpont|merőleges|kivetítés|metszés|falig|falsík|irány|vonal|igazítás|követés/,STRONG=/végpont|sarok|csomópont|pillér|falvég|kezdőpont/,
+  TOOLS=['wall','beam','dim','stair','slab','hole','cel','kv','sec','cline','chim','col','insp','txt'];
+ const f0=snapPt;snapPt=function(p,from,ex){const r=f0.apply(this,arguments);try{
+  if(typeof MOB!=='undefined'&&MOB.on&&!BT.xop&&TOOLS.includes(BT.tool)&&window.__lpt&&window.__lpt[0]!=='mouse'&&!window.__lpt[2]&&Date.now()-window.__lpt[1]<900&&r&&r.p&&!BT.drag){
+    const dpx=Math.hypot(r.p[0]-p[0],r.p[1]-p[1])*BV.k;let q=null;
+    if(dpx>7&&!(r.typ&&STRONG.test(r.typ))&&(!r.typ||WEAK.test(r.typ)))q=[p[0],p[1]];
+    const b=from||null;if(b&&['wall','beam','dim','stair','cline','sec','kv'].includes(BT.tool)&&!(r.typ&&!q&&STRONG.test(r.typ))){const v=q||r.p,dx=v[0]-b[0],dy=v[1]-b[1],L=Math.hypot(dx,dy);
+      if(L*BV.k>12){const a=Math.atan2(dy,dx),st=Math.PI/12,ar=Math.round(a/st)*st;if(Math.abs(ar-a)<=4*Math.PI/180&&Math.abs(ar-a)>1e-6){const Lp=dx*Math.cos(ar)+dy*Math.sin(ar),c=Math.abs(Math.cos(ar))<1e-9?0:Math.cos(ar),sn=Math.abs(Math.sin(ar))<1e-9?0:Math.sin(ar);q=[b[0]+Lp*c,b[1]+Lp*sn];}}}
+    if(q)return {p:[+q[0].toFixed(4),+q[1].toFixed(4)],typ:''};}}catch(x){}return r;};}
+/* célzásos húzás (hosszabb / mozgó érintés) esetén a rajzoló eszközök érintéses illesztés-korlátozása nem érvényes – ott az előnézet látszik (ortogonális / hosszkerekítés marad) */
+addEventListener('pointermove',e=>{try{if(window.__lpt&&e.pointerType!=='mouse'&&(e.buttons||e.pressure)){const d=window.__lpd||(window.__lpd=[e.clientX,e.clientY]);if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>12)window.__lpt[2]=1;}}catch(x){}},true);
+addEventListener('pointerdown',e=>{try{if(e._mob&&window.__lpd&&Math.hypot(e.clientX-window.__lpd[0],e.clientY-window.__lpd[1])>12)return;window.__lpd=[e.clientX,e.clientY];if(window.__lpt)window.__lpt[2]=0;}catch(x){}},true);
 </script>
 </body>
 </html>
