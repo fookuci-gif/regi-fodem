@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1612';window.APP_BUILD='2026-12-23 11:55';
+window.APP_VER='v1615';window.APP_BUILD='2026-12-23 13:56';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11188,12 +11188,17 @@ addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.c
   if(typeof MOB!=='undefined'&&MOB.on&&!BT.xop&&TOOLS.includes(BT.tool)&&window.__lpt&&window.__lpt[0]!=='mouse'&&!window.__lpt[2]&&Date.now()-window.__lpt[1]<900&&r&&r.p&&!BT.drag){
     const dpx=Math.hypot(r.p[0]-p[0],r.p[1]-p[1])*BV.k;let q=null;
     if(dpx>7&&!(r.typ&&STRONG.test(r.typ))&&(!r.typ||WEAK.test(r.typ)))q=[p[0],p[1]];
-    const b=from||null;if(b&&['wall','beam','dim','stair','cline','sec','kv'].includes(BT.tool)&&!(r.typ&&!q&&STRONG.test(r.typ))){const v=q||r.p,dx=v[0]-b[0],dy=v[1]-b[1],L=Math.hypot(dx,dy);
+    let b=from||null;if(!b&&BT.tool==='sec'&&BT.draw)b=BT.draw;if(b&&['wall','beam','dim','stair','cline','sec','kv'].includes(BT.tool)&&!(r.typ&&!q&&STRONG.test(r.typ))){const v=q||r.p,dx=v[0]-b[0],dy=v[1]-b[1],L=Math.hypot(dx,dy);
       if(L*BV.k>12){const a=Math.atan2(dy,dx),st=Math.PI/12,ar=Math.round(a/st)*st;if(Math.abs(ar-a)<=4*Math.PI/180&&Math.abs(ar-a)>1e-6){const Lp=dx*Math.cos(ar)+dy*Math.sin(ar),c=Math.abs(Math.cos(ar))<1e-9?0:Math.cos(ar),sn=Math.abs(Math.sin(ar))<1e-9?0:Math.sin(ar);q=[b[0]+Lp*c,b[1]+Lp*sn];}}}
     if(q)return {p:[+q[0].toFixed(4),+q[1].toFixed(4)],typ:''};}}catch(x){}return r;};}
 /* célzásos húzás (hosszabb / mozgó érintés) esetén a rajzoló eszközök érintéses illesztés-korlátozása nem érvényes – ott az előnézet látszik (ortogonális / hosszkerekítés marad) */
 addEventListener('pointermove',e=>{try{if(window.__lpt&&e.pointerType!=='mouse'&&(e.buttons||e.pressure)){const d=window.__lpd||(window.__lpd=[e.clientX,e.clientY]);if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>12)window.__lpt[2]=1;}}catch(x){}},true);
 addEventListener('pointerdown',e=>{try{if(e._mob&&window.__lpd&&Math.hypot(e.clientX-window.__lpd[0],e.clientY-window.__lpd[1])>12)return;window.__lpd=[e.clientX,e.clientY];if(window.__lpt)window.__lpt[2]=0;}catch(x){}},true);
+
+/* 12:06 – „Kész” gomb egy nyitott értékszerkesztővel (pl. a lerakott nyílás gyorsszerkesztője), ha semmit nem írtak át: eddig egy üres visszavonási lépést hozott létre
+   (Enter → bPush), így a nyílás lerakása után a Vissza első koppintása „nem csinált semmit”, csak a második vonta vissza a nyílást. Most változás nélkül nincs új lépés. */
+(function(){const wrap=()=>{const f=window.__mobDoneHook;if(!f||f._nz)return;const g=function(){let h0=null,n0=0,br=null;try{h0=hSnap();n0=BH.length;br=BR.slice();}catch(x){}const r=f.apply(this,arguments);
+  try{if(h0!==null&&BH.length>n0&&hSnap()===h0){BH.length=n0;BR.length=0;br.forEach(x=>BR.push(x));}}catch(x){}return r;};g._nz=1;window.__mobDoneHook=g;};wrap();setTimeout(wrap,0);setInterval(wrap,2000);})();
 </script>
 </body>
 </html>
