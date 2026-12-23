@@ -1772,7 +1772,7 @@ function compute(inp, beam, ov, felTab){
 
 /* ===================== SEGÉDEK ===================== */
 const $=id=>document.getElementById(id);
-const fmt=(v,d=2)=>v==null||isNaN(v)?'–':(+v).toLocaleString('hu-HU',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* 14:28: számformázó gyorsítótárral – a toLocaleString(opciókkal) hívásonként új Intl.NumberFormat-ot épít (a födémkatalógus-szűrés ezrével hívja: 1,3 s / frissítés) */const _FMTC={};const fmt=(v,d=2)=>{if(v==null||isNaN(v))return '–';const f=_FMTC[d]||(_FMTC[d]=new Intl.NumberFormat('hu-HU',{minimumFractionDigits:d,maximumFractionDigits:d}));return f.format(+v);};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 function download(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;a.click();}
@@ -2800,7 +2800,7 @@ function alPick(rs){return rs.slice().sort((a,b)=>alScore(a)-alScore(b)||(a.MH||
 function fillAl(keep){const c=$('sCs').value,j=$('sJel').value;const rs=DB.gerendak.filter(b=>b.cs===c&&b.jel===j);
   $('sAl').innerHTML=rs.map(b=>`<option value="${b.id}">${esc(b.al)}</option>`).join('');if(keep)$('sAl').value=keep;else if(rs.length>1){const pb=alPick(rs);if(pb)$('sAl').value=pb.id;}
 }
-const beam=()=>DB.gerendak.find(b=>b.id==$('sAl').value);
+const beam=()=>{const v=$('sAl').value;return DB.gerendak.find(b=>b.id==v);};/* 14:28: az elem-azonosító egyszer olvasva (eddig rekordonként – 568 × getElementById) */
 /* dupla gerenda csak gerendás rendszereknél (pallónál, kéregpanelnél, Porothermnél nem) */
 function dblAllowed(){const b=beam();if(!b)return false;if(b.rcCalc||b.timber)return false;if(DB.alt.some(x=>x.cs===b.cs))return true;const m=FAM_META[b.cs];return !(m&&(m[2]==='pallo'||m[2]==='felmono'||(O34[b.cs]&&O34[b.cs].k==='vb')));}
 /* falköz alapján: a családon belül a legkisebb táblázati falköz, ami >= f; azon belül a legkisebb M_H (biztonság javára) */
@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1615';window.APP_BUILD='2026-12-23 13:56';
+window.APP_VER='v1619';window.APP_BUILD='2026-12-23 15:50';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11199,6 +11199,17 @@ addEventListener('pointerdown',e=>{try{if(e._mob&&window.__lpd&&Math.hypot(e.cli
    (Enter → bPush), így a nyílás lerakása után a Vissza első koppintása „nem csinált semmit”, csak a második vonta vissza a nyílást. Most változás nélkül nincs új lépés. */
 (function(){const wrap=()=>{const f=window.__mobDoneHook;if(!f||f._nz)return;const g=function(){let h0=null,n0=0,br=null;try{h0=hSnap();n0=BH.length;br=BR.slice();}catch(x){}const r=f.apply(this,arguments);
   try{if(h0!==null&&BH.length>n0&&hSnap()===h0){BH.length=n0;BR.length=0;br.forEach(x=>BR.push(x));}}catch(x){}return r;};g._nz=1;window.__mobDoneHook=g;};wrap();setTimeout(wrap,0);setInterval(wrap,2000);})();
+
+/* 14:28 – ÁLTALÁNOS VÉDELEM az üres visszavonási lépések ellen (egy felhasználói művelet = legfeljebb egy lépés, változás nélkül nulla):
+   (1) bPush nem tesz be újabb lépést, ha a legutóbbi lépés azonos a jelenlegi állapottal (ismételt Enter / OK / Kész változás nélkül);
+   (2) Vissza / Újra átlépi azokat a lépéseket, amelyek azonosak a jelenlegi állapottal (pl. bPush után a művelet mégsem változtatott semmit) – így a Vissza
+       mindig visszavon valamit, sosem „nem csinál semmit”. */
+{const f0=bPush;bPush=function(){try{if(BH.length&&BH[BH.length-1]===hSnap())return;}catch(x){}return f0.apply(this,arguments);};}
+{const f0=bUndo;bUndo=function(){try{if(!BT.draw){const h=hSnap();while(BH.length&&BH[BH.length-1]===h)BH.pop();}}catch(x){}return f0.apply(this,arguments);};}
+{const f0=bRedo;bRedo=function(){try{const h=hSnap();while(BR.length&&BR[BR.length-1]===h)BR.pop();}catch(x){}return f0.apply(this,arguments);};}
+/* a Vissza / Újra gomb a betöltéskor az EREDETI függvényt kapta (a későbbi burkolók – üreslépés-szűrés – nem futottak): most mindig az aktuálisat hívja */
+(function(){const fix=()=>{try{const u=$('bUndo'),r=$('bRedo');if(u&&!u._live){u._live=1;u.onclick=e=>bUndo(e);}if(r&&!r._live){r._live=1;r.onclick=e=>bRedo(e);}}catch(x){}};fix();setInterval(fix,1500);
+ {const f0=bldInit;bldInit=function(){const r=f0.apply(this,arguments);fix();return r;};}})();
 </script>
 </body>
 </html>
