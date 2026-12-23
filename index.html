@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1601';window.APP_BUILD='2026-12-23 06:32';
+window.APP_VER='v1605';window.APP_BUILD='2026-12-23 08:17';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -10446,6 +10446,9 @@ function wallNearPx(cx,cy,maxPx){try{const L=bldLvl(),sv=$('bSvg');if(!L||!sv)re
 addEventListener('pointerdown',e=>{try{if(!e._mob||e._wn||typeof MOB==='undefined'||!MOB.on||BT.tool!=='sel'||BT.xop||BT.draw)return;if(!(e.pointerType==='touch'||e.pointerType==='pen'))return;
   const t=e.target;if(!t||!t.closest||!t.closest('#bSvg'))return;if(t.closest('.bhd,[data-idim],[data-idlk],[data-bm],[data-sdir],[data-xd],[data-lbl],foreignObject,text'))return;
   const L=bldLvl(),tid=t.closest('[data-id]')&&t.closest('[data-id]').dataset.id;if(tid&&(L.walls||[]).some(w=>w.id===tid))return;if(tid&&!(L.slabs||[]).some(s=>s.id===tid)&&!/^r/.test(tid))return;
+  /* 06:22: az érintés célpontja (a böngésző érintés-igazítása miatt) lehet a födém, holott a pont alatt legfelül nyílás / pillér / más elem van – akkor azt kapja (eddig a közeli fal) */
+  {const top=(document.elementsFromPoint(e.clientX,e.clientY)||[]).find(el=>el.closest&&el.closest('#bSvg')&&el.closest('[data-id]')&&!el.closest('.bhd,text,foreignObject'));const h=top&&top.closest('[data-id]'),hid=h&&h.dataset.id;
+   if(hid&&hid!==tid&&!(L.slabs||[]).some(s=>s.id===hid)&&!/^r/.test(hid)&&byId(hid)){e.stopImmediatePropagation();e.preventDefault();const n=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,composed:true,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,button:e.button,buttons:e.buttons,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey});n._mob=true;n._wn=true;top.dispatchEvent(n);return;}}
   if((BT.sel||[]).some(id=>{const f=byId(id);if(!f||f.k==='walls')return false;return [...$('bSvg').querySelectorAll(`[data-id="${id}"]`)].some(el=>{const r=el.getBoundingClientRect();if(!r.width&&!r.height)return false;return Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom))<17;});}))return;
   const W=wallNearPx(e.clientX,e.clientY,18);if(!W)return;const we=$('bSvg').querySelector(`polygon[data-id="${W.id}"]`);if(!we)return;
   e.stopImmediatePropagation();e.preventDefault();const n=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,composed:true,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,button:e.button,buttons:e.buttons,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey});
@@ -11144,13 +11147,29 @@ function selLongOnly(){try{const S=BT.sel||[];if(!S.length)return false;return S
    méretvonalnál a tengelyre vetítve; a falnál a középpont marad – a fal Húzása merőleges, nem ugrik a tengelye mentén), nem az elem középpontja – eddig a Húzás célpontjára az elem KÖZEPE került, így a kijelöléskori érintési ponthoz képest
    az elem a tengelye mentén elugrott (pl. a lépcső 2 m-t). Kis elemnél (nyílás, pillér, kémény, szöveg, vizsgálati hely) a középpont marad. */
 {const f0=petShow;petShow=function(e,id,kind,extra){try{if(typeof MOB!=='undefined'&&MOB.on&&extra&&extra.p&&window.__xpd&&Date.now()-window.__xpd[2]<2500){const f=byId(id);
-    if(f&&['beams','dims','stairs','slabs'].includes(f.k)&&selNearScr(window.__xpd[0],window.__xpd[1],14)){const w=bdW({clientX:window.__xpd[0],clientY:window.__xpd[1]}),o=f.o;let p=w;
+    if(f&&f.k==='walls'&&selNearScr(window.__xpd[0],window.__xpd[1],14)){const w=bdW({clientX:window.__xpd[0],clientY:window.__xpd[1]}),o=f.o,ex=o.x2-o.x1,ey=o.y2-o.y1,l2=ex*ex+ey*ey||1e-9,t=((w[0]-o.x1)*ex+(w[1]-o.y1)*ey)/l2;extra=Object.assign({},extra,{tp:[o.x1+ex*t,o.y1+ey*t]});}
+    else if(f&&['beams','dims','stairs','slabs'].includes(f.k)&&selNearScr(window.__xpd[0],window.__xpd[1],14)){const w=bdW({clientX:window.__xpd[0],clientY:window.__xpd[1]}),o=f.o;let p=w;
       if('x1' in o&&f.k!=='stairs'){const ex=o.x2-o.x1,ey=o.y2-o.y1,l2=ex*ex+ey*ey||1e-9,t=Math.max(0,Math.min(1,((w[0]-o.x1)*ex+(w[1]-o.y1)*ey)/l2));p=[o.x1+ex*t,o.y1+ey*t];}
       extra=Object.assign({},extra,{p:[+p[0].toFixed(4),+p[1].toFixed(4)],touch:true});}}}catch(x){}return f0.call(this,e,id,kind,extra);};}
 {const f0=stepHint;stepHint=function(){const X=BT.xop;try{if(X&&(X.k==='move'||X.k==='copy')&&(X.pts||[]).length===1&&!X._re&&X._pre){const N=X.k==='move'?'Húzás':'Húzott másolat',t=['beams','dims','stairs','slabs'].includes(X._pk)||(X._pk==='walls'&&(()=>{try{const o=byId(X._pid).o;return Math.hypot((o.x1+o.x2)/2-X.pts[0][0],(o.y1+o.y2)/2-X.pts[0][1])>1e-3;}catch(x){return false;}})());
     return `${N} – 2/2: koppints a célpontra – oda kerül ${t?'a kijelöléskor megérintett pont':'az elem közepe'}${t?', vagy előbb a kijelölt elemre új referenciapontért':''}; beírható a hossz / irány / x-y eltolás. Esc: mégse.`;}}catch(x){}return f0.apply(this,arguments);};}
 
-{const f0=xopStart;xopStart=function(){let pk=null,pid=null;try{const f=BT.pet&&byId(BT.pet.id);pk=f&&f.k;pid=BT.pet&&BT.pet.id;}catch(x){}const r=f0.apply(this,arguments);try{if(BT.xop){BT.xop._pk=pk;BT.xop._pid=pid;}}catch(x){}return r;};}
+{const f0=xopStart;xopStart=function(){let pk=null,pid=null,tp=null;try{const f=BT.pet&&byId(BT.pet.id);pk=f&&f.k;pid=BT.pet&&BT.pet.id;tp=BT.pet&&BT.pet.tp;}catch(x){}const r=f0.apply(this,arguments);try{if(BT.xop){BT.xop._pk=pk;BT.xop._pid=pid;if(tp)BT.xop._tp=tp;}}catch(x){}return r;};}
+
+/* 06:22 – ÉRINTÉS (ujj / ceruza) helyszíni módban, Húzás / Másolat célpontja: érintésnél nincs előzetes „hover”-előnézet, így a gyenge illesztések
+   (felezőpont, merőleges talppont, kivetítés, metszés, falig) kis léptéknél (telefon, ~14 px/m) a koppintástól ~0,85 m-re vitték a célpontot – az elem
+   váratlanul „elugrott”. Most érintéses célpontnál ezek csak 7 px-en belül illesztenek (a végpont / sarok / csomópont / falra illesztés marad 12 px);
+   az illesztés fajtája megjelenik az üzenetsávon. */
+addEventListener('pointerdown',e=>{try{if(e.target&&e.target.closest&&e.target.closest('#bSvg'))window.__lpt=[e.pointerType,Date.now()];}catch(x){}},true);
+{const WEAK=/felezőpont|merőleges|kivetítés|metszés|falig|falsík|irány|vonal|igazítás/;const f0=snapPt;snapPt=function(p,from,ex){const r=f0.apply(this,arguments);try{
+  if(typeof MOB!=='undefined'&&MOB.on&&BT.xop&&(BT.xop.k==='move'||BT.xop.k==='copy')&&(BT.xop.pts||[]).length===1&&window.__lpt&&window.__lpt[0]!=='mouse'&&Date.now()-window.__lpt[1]<1500&&r&&r.p&&r.typ&&WEAK.test(r.typ)&&Math.hypot(r.p[0]-p[0],r.p[1]-p[1])*BV.k>7){
+    return {p:[+p[0].toFixed(4),+p[1].toFixed(4)],typ:''};}}catch(x){}return r;};}
+{const f0=xopApply;xopApply=function(X,pTo){const t=BT.snap;const r=f0.apply(this,arguments);try{if(!BT.xop&&X&&(X.k==='move'||X.k==='copy')&&t){const m=$('bMsg');if(m&&/kész|Kész/.test(m.textContent)&&!/illesztve/.test(m.textContent))m.textContent+=` (célpont illesztve: ${t})`;}}catch(x){}return r;};}
+
+/* 06:22 – fal Húzása / Másolata a kijelölés palettájáról: a referencia a fal közepe (a re-referencia-szabályok miatt), de az elmozdulás a kijelöléskor MEGÉRINTETT
+   ponthoz (a tengelyre vetítve) képest számít – eddig a célpont és a fal közepe közti tengely menti eltérés (> 0,5 m) „szándékos oldalirányú” mozgásnak számított:
+   a fal a tengelye mentén is elcsúszott (csatlakozásai elszakadtak), a másolat töredékekre esett. */
+{const f0=xopXf;xopXf=function(X,pTo){try{if(X&&(X.k==='move'||X.k==='copy')&&X._tp&&!X._re&&X.pts&&X.pts.length===1&&pTo&&X._pk==='walls'){const P=X.pts[0];return f0.call(this,X,[P[0]+pTo[0]-X._tp[0],P[1]+pTo[1]-X._tp[1]]);}}catch(x){}return f0.apply(this,arguments);};}
 </script>
 </body>
 </html>
