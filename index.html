@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1679';window.APP_BUILD='2026-12-24 06:45';
+window.APP_VER='v1684';window.APP_BUILD='2026-12-24 08:17';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11395,6 +11395,27 @@ function rfDlgMob(){try{const d=$('bRfDlg');if(!d||typeof MOB==='undefined'||!MO
 /* 05:40 – helyszíni módban nem volt exportálás (a „⤓ Export ▾” csak a teljes képernyős módon kívül, az eszközsorban érhető el): a „⋯ Több” menüben „⤓ PDF” és
    „⤓ PNG” – ugyanazt az exportot indítják (az export nézete a beállított: aktuális / falvastagságos / statikai váz). */
 (function(){const add=()=>{try{const M=$('mobMore');if(!M||M.querySelector('[data-ma=exppdf]'))return;[['exppdf','⤓ PDF','bPdf'],['exppng','⤓ PNG','bPng']].forEach(([k,t,id])=>{const b=document.createElement('button');b.type='button';b.dataset.ma=k;b.textContent=t;b.onclick=e=>{e.stopPropagation();M.classList.add('hidden');const mb=document.querySelector('#mobBar [data-ma=more]');if(mb)mb.classList.remove('on');const x=$(id);if(x){x.click();BT.msgKeep=Date.now()+3500;stMsg(k==='exppdf'?'PDF: új lapon a nyomtatási ablak – ott válaszd a „Mentés PDF-ként” célt.':'PNG export: a kép letöltődik.','ok');}};M.appendChild(b);});}catch(x){}};setInterval(add,1000);add();})();
+/* 06:59 – fekvő telefonon a jobb gomboszlop két oszlopos (szélesebb): a tető-beállítások / „Egész tető” lap szélessége a gomboszlop TÉNYLEGES bal széléhez igazodik
+   (--mactL CSS-változó), nem egy rögzített 72 px-es sávhoz. */
+(function(){const up=()=>{try{const a=$('mobAct'),v=a&&getComputedStyle(a).display!=='none'?Math.round(a.getBoundingClientRect().left):innerWidth;document.documentElement.style.setProperty('--mactL',v+'px');}catch(x){}};setInterval(up,500);addEventListener('resize',up);up();
+  const st=document.createElement('style');st.textContent='body.bfs #bIdimEd:has(#rfHd){width:calc(var(--mactL,100vw) - 12px)!important}body.bfs #bRfDlg{max-width:calc(var(--mactL,100vw) - 12px)!important}';document.head.appendChild(st);})();
+/* 06:59 – kémény: kis nagyításon (fekvő telefon) a meglévő kémény mellé koppintva (≤ egy kéményszélesség) egy második, átfedő / szomszédos kémény jött létre
+   (a koppintás a fal mentén máshová illeszkedett). Most ilyenkor a meglévő kémény jelölődik ki, új elem és lépés nélkül. */
+{const f0=chimPlace;chimPlace=function(L,p){try{let best=null;L.walls.forEach(W=>{const B=wBody(W),r=projOn(W,p),dn=Math.abs((p[0]-W.x1)*B.n[0]+(p[1]-W.y1)*B.n[1]-B.c);if(dn<=B.h+0.1&&r.s>=0&&r.s<=B.l&&(!best||dn<best.dn))best={W,dn,s:r.s};});
+  if(best){const ex=(L.chims||[]).find(c=>c.wid===best.W.id&&Math.abs(c.s-best.s)<Math.max((+c.b||38)/100,14/BV.k));if(ex){BT.sel=[ex.id];BT.msgKeep=Date.now()+4000;setTimeout(()=>stMsg('Itt már van kémény – kijelölve, új nem jött létre. Újabb kéményhez koppints a fal egy szabad részére.','ok'),0);return null;}}}catch(x){}return f0.apply(this,arguments);};}
+/* 06:59 – helyszíni módban az Adatok lap (tulajdonságlap) „OK” / „Mégse” után kinyitva maradt, és a KÖVETKEZŐ kijelölt elemnél is kinyitva jelent meg –
+   fekvő telefonon a rajz bal 58 %-át takarta (a kijelölt nyílás méretei alatta voltak, nem lehetett rájuk koppintani). OK / Mégse után a lap összecsukódik
+   (alsó sáv); újra kinyitni az Adatok gombbal lehet. */
+document.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('#bPalOk,#bPalCancel');if(!b||typeof MOB==='undefined'||!MOB.on)return;setTimeout(()=>{const P=$('bPropPal');if(P&&MOB.on)P.classList.add('mcol');},0);}catch(x){}},true);
+/* 06:59 – fekvő telefonon (alacsony képernyő) a vizsgálati hely gyorspanelje a saját jelölőjét is takarta (a jelölőt / feliratát nem lehetett megfogni):
+   ha átfedés van, a panel a képernyő másik felére kerül (a jelölővel ellentétes oldalra), keskenyebben, szükség esetén görgethetően. */
+function vhqSide(){try{const Q=$('mobVhQuick');if(!Q||Q.style.display==='none'||innerHeight>=600)return;const id=Q.dataset.id,mk=id&&document.querySelector(`#bSvg [data-vhlab="${id}"]`)||id&&document.querySelector(`#bSvg [data-id="${id}"]`);if(!mk)return;
+  const a=Q.getBoundingClientRect(),c=mk.getBoundingClientRect();if(a.right<c.left||a.left>c.right||a.bottom<c.top||a.top>c.bottom)return;const ma=$('mobAct'),mL=ma&&getComputedStyle(ma).display!=='none'?ma.getBoundingClientRect().left:innerWidth,mid=mL/2,cx=(c.left+c.right)/2;
+  Q.style.maxWidth='none';if(cx<mid){Q.style.left=Math.round(Math.max(mid,c.right+12))+'px';Q.style.right=Math.round(innerWidth-mL+6)+'px';}else{Q.style.left='6px';Q.style.right=Math.round(innerWidth-Math.min(mid,c.left-12))+'px';}
+  try{vhqClamp();}catch(x){}}catch(x){}}
+{const f0=mobVhSync;mobVhSync=function(){const r=f0.apply(this,arguments);vhqSide();setTimeout(vhqSide,80);return r;};}
+addEventListener('resize',()=>setTimeout(vhqSide,150));
+{const f0=lowVh;lowVh=function(){const r=f0.apply(this,arguments);try{vhqSide();}catch(x){}return r;};}
 </script>
 </body>
 </html>
