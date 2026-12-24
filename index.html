@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1660';window.APP_BUILD='2026-12-24 01:46';
+window.APP_VER='v1668';window.APP_BUILD='2026-12-24 02:41';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -9143,7 +9143,7 @@ window.addEventListener('pointerdown',e=>{if(BT.tool!=='room'||!BLD)return;const
 window.addEventListener('pointermove',e=>{try{const D=BT.drag;if(D&&D.node&&D.wid&&!e.altKey&&BT.lockNode!==D){const dx=D.p0[0]-D.other[0],dy=D.p0[1]-D.other[1],l=Math.hypot(dx,dy)||1;BT.lock=[dx/l,dy/l];BT.lockShift=false;BT.lockNode=D;}}catch(x){}},true);
 window.addEventListener('pointerup',()=>{if(BT.lockNode){BT.lockNode=false;BT.lock=null;}},true);
 const NPAL={};
-window.addEventListener('pointerdown',e=>{NPAL.c=null;if(BT.tool!=='sel'||!BLD||e.button!==0||e.shiftKey||e.ctrlKey)return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg'))||e.target.closest('[data-idim],[data-odim],[data-rmg]'))return;{const hd=e.target.closest('.bhd');if(hd&&!/^e[12]$/.test(hd.dataset.h))return;}if(mobTL(e)&&!e._mob)return;
+window.addEventListener('pointerdown',e=>{NPAL.c=null;if(BT.tool!=='sel'||!BLD||e.button!==0||e.shiftKey||e.ctrlKey)return;if(!(e.target&&e.target.closest&&e.target.closest('#bSvg'))||e.target.closest('[data-idim],[data-odim],[data-rmg],.rmdc'))return;{const hd=e.target.closest('.bhd');if(hd&&!/^e[12]$/.test(hd.dataset.h))return;}if(mobTL(e)&&!e._mob)return;
   const L=bldLvl();let p;try{p=bdW(e);}catch(x){return;}const N=wMidNodeAt(L,p,(mobTL(e)?14:7)/BV.k);let P=N&&N.P;
   if(!P){/* fal sarok / vég csomópont is */L.walls.some(W=>[[W.x1,W.y1],[W.x2,W.y2]].some(q=>{if(Math.hypot(q[0]-p[0],q[1]-p[1])<(mobTL(e)?14:7)/BV.k){P=q;return true;}return false;}));}
   if(P)NPAL.c={P:P.slice(),x:e.clientX,y:e.clientY};},true);
@@ -11219,7 +11219,7 @@ document.addEventListener('pointerup',e=>{try{const P=_rmdcP;_rmdcP=null;if(!P||
   setTimeout(()=>{try{const sv=$('bSvg'),R=sv.getBoundingClientRect(),k0=BV.k,H=sv.clientHeight,w=[BV.x+(P[2]-R.left)/k0,BV.y+(H-(P[3]-R.top))/k0];
   let R0=null;(bldRooms(bldLvl())||[]).forEach(rm=>{const Q=rm.pts||[];if(Q.length<3)return;const xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]);const b=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];if(w[0]>=b[0]-0.2&&w[0]<=b[2]+0.2&&w[1]>=b[1]-0.2&&w[1]<=b[3]+0.2&&(!R0||(b[2]-b[0])*(b[3]-b[1])<(R0[2]-R0[0])*(R0[3]-R0[1])))R0=b;});
   if(!R0)return;BT.sel=[];const F=typeof mobFitRect==='function'?mobFitRect():{l:0,r:R.width,t:0,b:R.height},fw=F.r-F.l,fh=F.b-F.t,mar=1.2,k=Math.max(k0,Math.min(fw/((R0[2]-R0[0])+2*mar),fh/((R0[3]-R0[1])+2*mar)));
-  const cx=(R0[0]+R0[2])/2,cy=(R0[1]+R0[3])/2,sx=(F.l+F.r)/2,sy=(F.t+F.b)/2;BV.k=k;BV.x=cx-sx/k;BV.y=cy-(H-sy)/k;bldAll();BT.msgKeep=Date.now()+3500;stMsg('A helyiségre nagyítva – koppints a méretre az átíráshoz.','ok');}catch(x){}},30);}catch(x){}},true);
+  const cx=(R0[0]+R0[2])/2,cy=(R0[1]+R0[3])/2,sx=(F.l+F.r)/2,sy=(F.t+F.b)/2;window.__rmdcZ=Date.now();BV.k=k;BV.x=cx-sx/k;BV.y=cy-(H-sy)/k;bldAll();BT.msgKeep=Date.now()+3500;stMsg('A helyiségre nagyítva – koppints a méretre az átíráshoz.','ok');}catch(x){}},30);}catch(x){}},true);
 /* 18:48 – a metszetvonalak (BLD.sections) nem voltak a visszavonási állapotban: a metszetvonal lerakása / törlése nem volt visszavonható, és az üreslépés-szűrő
    (14:28) a hozzá tartozó lépést „üresnek” látta. Most a visszavonás a metszetvonalakat is menti és visszaállítja. */
 {const f0=hSnap;hSnap=function(){const s=f0.apply(this,arguments);try{if(!s||s[s.length-1]!==']')return s;const S=(BLD.sections||[]).map(q=>{const o={};Object.keys(q).forEach(k=>{if(k[0]!=='_')o[k]=q[k];});return o;});return s.slice(0,-1)+',{"__secs":'+JSON.stringify(S)+'}]';}catch(x){return s;}};}
@@ -11342,7 +11342,7 @@ addEventListener('pointerdown',e=>{try{if(BT.tool!=='op'||BT.opPend||e.button!==
    az eszköz aktív maradt (a következő koppintás újabb elemet rakott le – ez is okozhatta a „több vizsgálati hely / nyílás jön létre” élményt). Most a Kész
    befejezi az eszközt: kijelölés eszközre vált (a kijelölés megmarad, hogy az utolsó elem látszódjon / szerkeszthető legyen). */
 {const f0=mobDone;mobDone=function(){try{const m=$('bCtx');const busy=(m&&!m.classList.contains('hidden'))||BT.draw||(BT.chain&&BT.chain.length)||BT.xop||BT.javDraw||BT.opPend;
-  if(!busy&&['op','col','insp','chim'].includes(BT.tool)/* egykoppintásos lerakó eszközök; a rajzoló eszközök (fal, födém, méret…) láncban maradnak */){const T=(typeof U01!=='undefined'&&U01[BT.tool])?U01[BT.tool][0]:'eszköz';const keep=(BT.sel||[]).slice();if(typeof mobTool==='function')mobTool('sel');else bldTool('sel');BT.sel=keep;bldAll();BT.msgKeep=Date.now()+3500;stMsg(`Kész – ${T} befejezve. Kijelölés mód${keep.length?' (az utolsó elem kijelölve)':''}.`,'ok');return;}}catch(x){}return f0.apply(this,arguments);};}
+  if(!busy&&['op','col','insp','chim','beam','kv','stair'].includes(BT.tool)/* egykoppintásos lerakó eszközök; a rajzoló eszközök (fal, födém, méret…) láncban maradnak */){const T=(typeof U01!=='undefined'&&U01[BT.tool])?U01[BT.tool][0]:'eszköz';const keep=(BT.sel||[]).slice();if(typeof mobTool==='function')mobTool('sel');else bldTool('sel');BT.sel=keep;bldAll();BT.msgKeep=Date.now()+3500;stMsg(`Kész – ${T} befejezve. Kijelölés mód${keep.length?' (az utolsó elem kijelölve)':''}.`,'ok');return;}}catch(x){}return f0.apply(this,arguments);};}
 /* 23:45 – kis nagyításon (telefon, „Teljes” nézet) a kijelölt nyílás két végfogója (r = 8 px) szinte a teljes nyílást takarja: a nyílás KÖZEPÉT ujjal / ceruzával
    megfogva a végfogó jött (a nyílás szélessége nőtt áthelyezés helyett). Érintésnél, ha a lenyomás a nyílás középpontjához közelebb van, mint a fogó középpontjához,
    a nyílás teste kapja az eseményt (áthelyezés a fal mentén). */
@@ -11351,6 +11351,22 @@ addEventListener('pointerdown',e=>{try{if(e._opb||!(e.pointerType==='touch'||e.p
   const c=S(wAt(W,o.d+o.wd/2)),r=h.getBoundingClientRect(),hc=[r.left+r.width/2,r.top+r.height/2],dc=Math.hypot(c.x-e.clientX,c.y-e.clientY),dh=Math.hypot(hc[0]-e.clientX,hc[1]-e.clientY);if(dc>=dh)return;
   const el=sv.querySelector(`[data-id="${id}"]:not(.bhd)`);if(!el)return;e.stopImmediatePropagation();e.preventDefault();
   const n=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,composed:true,clientX:e.clientX,clientY:e.clientY,screenX:e.screenX,screenY:e.screenY,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,button:e.button,buttons:e.buttons,pressure:e.pressure});n._mob=e._mob;n._wn=true;n._opb=true;el.dispatchEvent(n);}catch(x){}},true);
+/* 01:30 – a „Kész – … befejezve” üzenet a következő rajzbeli művelet (pl. a nyílás áthelyezése) után is kint maradt: a következő lenyomáskor törlődik */
+addEventListener('pointerdown',e=>{try{if(!e.target||!e.target.closest||!e.target.closest('#bSvg'))return;const m=$('bMsg');if(m&&/^Kész – .* befejezve/.test(m.textContent)){BT.msgKeep=0;m.textContent='';}}catch(x){}},true);
+
+/* 01:30 – a helyiségfeliratra koppintós nagyítás után a koppintás „szellemkattintása” az új (nagyított) rajzon a felirat helyén lévő elemre esett (pl. falcsomópont-
+   ablak nyílt meg): a nagyítás utáni 500 ms-ban a rajzra eső kattintás / lenyomás elnyelődik. */
+['click','pointerdown','pointerup','mousedown','mouseup'].forEach(t=>addEventListener(t,e=>{try{if(window.__rmdcZ&&Date.now()-window.__rmdcZ<500&&e.target&&e.target.closest&&e.target.closest('#bSvg')){e.stopImmediatePropagation();e.preventDefault();}}catch(x){}},true));
+/* 01:30 – a kijelölt nyílás méretfeliratára (távolság a falsaroktól / szélesség) ujjal vagy ceruzával koppintva a méretmező megnyílt, de a koppintás utáni
+   kattintás (a rajzra esik) azonnal be is zárta – érintéssel nem lehetett átírni. A megnyitás utáni 600 ms-ban a rajzra eső kattintás elnyelődik, a mező a
+   jobb gomboszlop elé kerül. */
+{const f0=odimEdit;odimEdit=function(i,e){const r=f0.apply(this,arguments);try{window.__odT=Date.now();const bx=$('bIdimEd');if(bx&&bx.style.display!=='none'){const a=$('mobAct'),ar=a&&getComputedStyle(a).display!=='none'?a.getBoundingClientRect():null,br=bx.getBoundingClientRect();if(ar&&br.right>ar.left-4){bx.style.maxWidth=Math.max(160,ar.left-16)+'px';const fx=()=>{const b2=bx.getBoundingClientRect();if(b2.right>ar.left-4)bx.style.left=Math.max(4,ar.left-b2.width-8)+'px';};fx();setTimeout(fx,0);setTimeout(fx,80);}
+  const inp=$('bIdimIn'),k0=inp&&inp.onkeydown,d=(BT.odims||[])[i];if(inp&&k0&&d&&d.side!=='w'){inp.onkeydown=ev=>{const h0=BH.length;k0(ev);try{if(ev.key==='Enter'&&BH.length!==h0){BT.msgKeep=Date.now()+3500;stMsg(`Nyílás helye: ${inp.value} ${uDef()} a falsaroktól – Vissza: visszaállítás.`,'ok');}}catch(x){}};}}}catch(x){}return r;};}
+['click','pointerup','mouseup'].forEach(t=>addEventListener(t,e=>{try{if(window.__odT&&Date.now()-window.__odT<600&&e.target&&e.target.closest&&e.target.closest('#bSvg')){e.stopImmediatePropagation();}}catch(x){}},true));
+/* 01:30 – minden lebegő méretszerkesztő (#bIdimEd: helyiség-, nyílás-, födémirány-, tetőméret) helyszíni módban a jobb gomboszlop (mobAct) elé kerül, ne alá */
+(function(){let busy=false;const fx=()=>{try{const bx=$('bIdimEd');if(!bx||busy||typeof MOB==='undefined'||!MOB.on||getComputedStyle(bx).display==='none')return;const a=$('mobAct');if(!a||getComputedStyle(a).display==='none')return;const ar=a.getBoundingClientRect(),b=bx.getBoundingClientRect();
+  if(b.right>ar.left-4&&b.bottom>ar.top&&b.top<ar.bottom){busy=true;bx.style.maxWidth=Math.max(160,ar.left-16)+'px';const b2=bx.getBoundingClientRect();bx.style.left=Math.max(4,ar.left-b2.width-8)+'px';busy=false;}}catch(x){busy=false;}};
+  const hook=()=>{const bx=$('bIdimEd');if(bx&&!bx._mact){bx._mact=1;new MutationObserver(()=>setTimeout(fx,0)).observe(bx,{attributes:true,attributeFilter:['style']});}};setInterval(hook,800);new MutationObserver(hook).observe(document.body,{childList:true});})();
 </script>
 </body>
 </html>
