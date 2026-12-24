@@ -3345,7 +3345,7 @@ $('mAdd').onclick=()=>{const n=$('mN').value.trim(),g=+$('mG').value;if(!n||!$('
 $('matTab').addEventListener('input',e=>{const d=e.target.dataset;if(d.mi==null)return;const m=userMats[+d.mi];m[d.mk]=d.mk==='g'?+e.target.value:e.target.value;LS.set(K_MAT,userMats);refreshMatList();});
 $('matTab').addEventListener('click',e=>{const d=e.target.dataset.mdel;if(d==null)return;userMats.splice(+d,1);LS.set(K_MAT,userMats);refreshMatList();renderMats();});
 
-window.APP_VER='v1671';window.APP_BUILD='2026-12-24 04:05';
+window.APP_VER='v1675';window.APP_BUILD='2026-12-24 05:26';
 /* offline + automatikus frissítés: online a legújabb verzió töltődik; ha futás közben jön új verzió, sáv kínálja fel az újratöltést */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{try{reg.update();}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk();});setInterval(chk,10*60*1000);
   reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){let b=document.getElementById('appUpd');if(!b){b=document.createElement('div');b.id='appUpd';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#1f4e78;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px #0005;font:14px sans-serif;display:flex;gap:10px;align-items:center';b.innerHTML='Új verzió érhető el <button style="font:inherit;padding:4px 10px;border-radius:6px;border:0;cursor:pointer">Frissítés</button>';b.querySelector('button').onclick=()=>{try{if(window.BLD&&window.BT&&BT.pfDirty&&typeof bldSave==='function')bldSave(true);}catch(e){}location.reload();};document.body.appendChild(b);}}});});}).catch(()=>{});}
@@ -11377,6 +11377,18 @@ addEventListener('pointerdown',e=>{try{if(!e.target||!e.target.closest||!e.targe
 /* 02:57 – helyszíni módban a tető-beállítások lapja (#bIdimEd + #rfHd) 450 px széles volt: telefonon a ✕ a képernyőn kívül, a jobb széle a gomboszlop alatt.
    Most a gomboszlopig ér, a képernyőn belül görgethető. */
 (function(){const st=document.createElement('style');st.textContent='body.bfs #bIdimEd:has(#rfHd){left:4px!important;right:auto!important;width:calc(100vw - 72px)!important;max-width:none!important;box-sizing:border-box!important;max-height:calc(100vh - 150px)!important;overflow:auto!important}body.bfs #bIdimEd:has(#rfHd) svg{max-width:100%;height:auto}body.bfs #bIdimEd:has(#rfHd) input{max-width:100%}';document.head.appendChild(st);})();
+/* 04:23 – Tetőszerkezet szinten a tetőfeliratra koppintva KÉT, egymást takaró lap nyílt meg (a teljes tető-beállítások és az „Egész tető” gyorspanel – ugyanazokkal
+   a mezőkkel), a gyorspanel a gomboszlop alá is lógott. Helyszíni módban, amíg a tető-beállítások nyitva vannak, a gyorspanel rejtve; egyébként a gomboszlop előtt. */
+function rfDlgMob(){try{const d=$('bRfDlg');if(!d||typeof MOB==='undefined'||!MOB.on)return;const ie=$('bIdimEd'),big=!!(ie&&getComputedStyle(ie).display!=='none'&&ie.querySelector('#rfHd'));
+  if(big){d.style.display='none';return;}d.style.display='';const a=$('mobAct');if(a&&getComputedStyle(a).display!=='none'){const ar=a.getBoundingClientRect(),r=d.getBoundingClientRect();if(r.right>ar.left-4){d.style.width=Math.min(330,Math.round(ar.left-14))+'px';d.style.left='4px';d.style.right='auto';d.style.boxSizing='border-box';}}}catch(x){}}
+{const f0=rfPanel;rfPanel=function(){const r=f0.apply(this,arguments);rfDlgMob();setTimeout(rfDlgMob,0);return r;};}
+(function(){const hook=()=>{const ie=$('bIdimEd');if(ie&&!ie._rfm){ie._rfm=1;new MutationObserver(()=>setTimeout(rfDlgMob,0)).observe(ie,{attributes:true,attributeFilter:['style'],childList:true});}};setInterval(hook,900);})();
+(function(){const st=document.createElement('style');st.textContent='body.bfs #bRfDlg{position:fixed!important;max-width:calc(100vw - 74px)!important;left:4px!important;right:auto!important;box-sizing:border-box!important;max-height:calc(100vh - 160px);overflow:auto}';document.head.appendChild(st);})();
+/* 04:23 – helyszíni (teljes képernyős) módból egy másik fülre váltva (pl. födém Adatok → „🔎 Részletes födémazonosítás”, ami a Födémellenőrzés fülre visz) a
+   szerkesztő sávjai (alsó eszközsor, jobb gomboszlop, felső Húzás/Másolat sor) a másik lap TETEJÉN maradtak, takarták az eredményeket, a fülsor nem látszott.
+   Most a másik fülre váltáskor a helyszíni mód szünetel, az Épület fülre visszatérve visszaáll. */
+(function(){let re=false;const chk=()=>{try{const P=$('pg-bld');if(!P||typeof MOB==='undefined')return;const on=P.classList.contains('on');if(MOB.on&&!on){re=true;mobFs(false);try{stMsg('','');}catch(x){}}else if(!MOB.on&&on&&re){re=false;setTimeout(()=>{try{if(BLD&&!MOB.on)mobFs(true);}catch(x){}},60);}}catch(x){}};
+  const hook=()=>{document.querySelectorAll('.page').forEach(p=>{if(!p._mobw){p._mobw=1;new MutationObserver(chk).observe(p,{attributes:true,attributeFilter:['class']});}});};hook();setInterval(()=>{hook();chk();},700);})();
 </script>
 </body>
 </html>
